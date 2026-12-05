@@ -1,7 +1,7 @@
 // @ts-ignore
-import { initializeApp, getApps, getApp } from 'firebase/app';
+import { initializeApp, getApps } from 'firebase/app';
 // @ts-ignore
-import { getAuth } from 'firebase/auth';
+import { getAuth, initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, browserPopupRedirectResolver } from 'firebase/auth';
 // @ts-ignore
 import { 
   getFirestore, 
@@ -33,7 +33,23 @@ const firebaseConfig = {
 
 // Singleton initialization pattern - ensure default app is always resolved
 const app = getApps().length === 0 ? initializeApp(firebaseConfig) : (getApps().find(a => a.name === '[DEFAULT]') || getApps()[0]);
-const auth = getAuth(app);
+
+let authInstance: any;
+try {
+  authInstance = getAuth(app);
+} catch (authErr) {
+  try {
+    authInstance = initializeAuth(app, {
+      popupRedirectResolver: browserPopupRedirectResolver,
+      persistence: [indexedDBLocalPersistence, browserLocalPersistence]
+    });
+  } catch (fallbackAuthErr) {
+    console.warn('[Firebase] Falling back to isolated default app for Auth registration:', fallbackAuthErr);
+    const recoveryApp = initializeApp(firebaseConfig, `recovery_${Date.now()}`);
+    authInstance = getAuth(recoveryApp);
+  }
+}
+const auth = authInstance;
 
 // Initialize Firestore with robust IndexedDB persistence for PWA mobile install & offline resilience
 let dbInstance: any;

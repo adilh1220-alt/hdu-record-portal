@@ -196,10 +196,6 @@
       <span>Retry Connection</span>
     </button>
 
-    <a href="/?source=pwa&offline=1" class="action-btn secondary-btn">
-      <span>Open Offline App Shell</span>
-    </a>
-
     <div class="status-pill">
       <span class="dot"></span>
       <span id="network-note">Offline Mode Active (Local Storage Protected)</span>
@@ -209,7 +205,7 @@
   <script>
     function checkAndReload() {
       if (navigator.onLine) {
-        window.location.href = '/?source=pwa';
+        window.location.replace('/');
       } else {
         var note = document.getElementById('network-note');
         if (note) {
@@ -223,7 +219,7 @@
 
     // Auto-reload as soon as internet connection is restored
     window.addEventListener('online', function() {
-      window.location.href = '/?source=pwa';
+      window.location.replace('/');
     });
   </script>
 </body>

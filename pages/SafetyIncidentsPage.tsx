@@ -11,6 +11,7 @@ import { useSearch } from '../contexts/SearchContext';
 import { useToast } from '../contexts/ToastContext';
 import { useLoading } from '../contexts/LoadingContext';
 import { activityService } from '../services/activityService';
+import { haptic } from '../services/hapticService';
 import { UNIT_DETAILS, INCIDENT_CATEGORIES, CLINICAL_UNITS } from '../constants';
 import { exportIncidentsPDF } from '../services/pdfService';
 import { downloadCSV } from '../services/exportService';
@@ -149,6 +150,7 @@ const IncidentForm = React.memo(({ editingIncident, autoSerialNo, onSave, isSavi
     
     const newErrors = validate();
     if (Object.keys(newErrors).length > 0) {
+      haptic.warning();
       setErrors(newErrors);
       setTouched({
         name: true,
@@ -160,6 +162,7 @@ const IncidentForm = React.memo(({ editingIncident, autoSerialNo, onSave, isSavi
     }
 
     if (isSaving) return;
+    haptic.save();
 
     try {
       localStorage.removeItem(STORAGE_KEY);
@@ -941,7 +944,7 @@ const SafetyIncidentsPage: React.FC = () => {
                         )}
                         {isAdmin && (
                           <button 
-                            onClick={(e) => { e.stopPropagation(); setIdToDelete(i.id); setIsConfirmOpen(true); }} 
+                            onClick={(e) => { e.stopPropagation(); haptic.tap(); setIdToDelete(i.id); setIsConfirmOpen(true); }} 
                             className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-all active:scale-95"
                           >
                             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>

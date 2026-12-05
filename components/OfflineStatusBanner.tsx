@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { offlineService, NetworkStatus, OfflineDraft, NetworkQualityMetrics } from '../services/offlineService';
 import { Wifi, WifiOff, AlertTriangle, RefreshCw, CheckCircle2, FileText, CloudUpload, Trash2, X, Eye, Layers, Activity, Signal } from 'lucide-react';
 import { useToast } from '../contexts/ToastContext';
+import { haptic } from '../services/hapticService';
 
 export const OfflineStatusBanner: React.FC = () => {
   const [networkStatus, setNetworkStatus] = useState<NetworkStatus>(offlineService.getNetworkStatus());
@@ -116,6 +117,7 @@ export const OfflineStatusBanner: React.FC = () => {
   };
 
   const handleDeleteDraft = (id: string) => {
+    haptic.delete();
     offlineService.deleteOfflineDraft(id);
     if (selectedDraft?.id === id) setSelectedDraft(null);
     toast.info('Draft Removed', 'Offline draft permanently removed.');

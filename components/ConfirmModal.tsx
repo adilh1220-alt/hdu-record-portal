@@ -1,6 +1,7 @@
 
 import React from 'react';
 import Modal from './Modal';
+import { haptic } from '../services/hapticService';
 
 interface ConfirmModalProps {
   isOpen: boolean;
@@ -81,6 +82,13 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
           <button 
             type="button"
             onClick={() => {
+              if (variant === 'danger') {
+                haptic.delete();
+              } else if (variant === 'warning') {
+                haptic.warning();
+              } else {
+                haptic.save();
+              }
               onConfirm();
               onClose();
             }}

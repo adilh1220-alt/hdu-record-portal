@@ -234,7 +234,7 @@
               if (onlineBox) onlineBox.style.display = 'flex';
             }
 
-            if (!navigator.onLine) {
+            if (!navigator.onLine || typeof window.tailwind === 'undefined') {
               showOffline();
             } else {
               // Quick background health probe to verify actual reachability
@@ -243,7 +243,7 @@
               fetch('/api/health?t=' + Date.now(), { method: 'GET', cache: 'no-store', signal: controller.signal })
                 .then(function(res) {
                   clearTimeout(timeoutId);
-                  if (res.ok) {
+                  if (res.ok && typeof window.tailwind !== 'undefined') {
                     showOnline();
                   } else {
                     showOffline();
@@ -261,7 +261,7 @@
             });
             window.addEventListener('offline', showOffline);
             window.addEventListener('error', function() {
-              if (!navigator.onLine) {
+              if (!navigator.onLine || typeof window.tailwind === 'undefined') {
                 showOffline();
               }
             }, true);

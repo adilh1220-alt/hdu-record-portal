@@ -85,10 +85,6 @@ const Layout: React.FC<LayoutProps> = ({ children, activeTab, setActiveTab, onPr
   const [isSyncing, setIsSyncing] = useState(false);
   const [lastSyncTime, setLastSyncTime] = useState<Date | null>(new Date());
 
-  // Backend API Connectivity Health & Latency
-  const [apiStatus, setApiStatus] = useState<'online' | 'degraded' | 'offline'>('online');
-  const [apiLatency, setApiLatency] = useState<number | null>(null);
-
   // User Session Time Remaining (8-hour shift countdown)
   const SESSION_DURATION_MS = 8 * 60 * 60 * 1000; // 8 Hours Clinical Shift
   const [sessionStartTime, setSessionStartTime] = useState<number>(() => {
@@ -113,50 +109,6 @@ const Layout: React.FC<LayoutProps> = ({ children, activeTab, setActiveTab, onPr
   });
 
   const [sessionExtendedNotice, setSessionExtendedNotice] = useState(false);
-
-  // Backend API Health Polling
-  React.useEffect(() => {
-    let isMounted = true;
-    const checkApiHealth = async () => {
-      if (typeof window === 'undefined') return;
-      if (!navigator.onLine) {
-        if (isMounted) {
-          setApiStatus('offline');
-          setApiLatency(null);
-        }
-        return;
-      }
-      try {
-        const startTime = performance.now();
-        const res = await fetch('/api/health', { method: 'GET', cache: 'no-store' });
-        const endTime = performance.now();
-        const latency = Math.round(endTime - startTime);
-        if (res.ok) {
-          if (isMounted) {
-            setApiStatus('online');
-            setApiLatency(latency);
-          }
-        } else {
-          if (isMounted) {
-            setApiStatus('degraded');
-            setApiLatency(latency);
-          }
-        }
-      } catch (err) {
-        if (isMounted) {
-          setApiStatus('offline');
-          setApiLatency(null);
-        }
-      }
-    };
-
-    checkApiHealth();
-    const interval = setInterval(checkApiHealth, 15000);
-    return () => {
-      isMounted = false;
-      clearInterval(interval);
-    };
-  }, []);
 
   // Session Time Countdown
   React.useEffect(() => {
@@ -359,11 +311,11 @@ const Layout: React.FC<LayoutProps> = ({ children, activeTab, setActiveTab, onPr
 
       {/* Sidebar */}
       <aside 
-        className={`bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 transition-[width,transform] duration-200 ease-in-out flex flex-col z-50 shrink-0 select-none
+        className={`bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 transition-all duration-200 ease-in-out flex flex-col z-50 shrink-0 select-none
           fixed inset-y-0 left-0 md:relative
           ${isSidebarOpen 
-            ? 'w-64 translate-x-0' 
-            : 'w-0 -translate-x-full md:w-20 md:translate-x-0'
+            ? 'w-64 translate-x-0 visible pointer-events-auto' 
+            : 'w-64 -translate-x-full invisible pointer-events-none overflow-hidden md:overflow-visible md:visible md:pointer-events-auto md:w-20 md:translate-x-0'
           }
         `}
       >
@@ -709,30 +661,30 @@ const Layout: React.FC<LayoutProps> = ({ children, activeTab, setActiveTab, onPr
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         {/* Mobile / Iframe Header (shown when viewport < 768px) */}
-        <header className="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between md:hidden no-print shrink-0">
-          <div className="flex items-center space-x-3">
+        <header className="bg-white border-b border-slate-200 px-4 sm:px-6 py-3.5 sm:py-4 flex items-center justify-between md:hidden no-print shrink-0">
+          <div className="flex items-center space-x-2.5 min-w-0">
             <button
               onClick={() => setSidebarOpen(true)}
-              className="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg focus:outline-none transition-colors"
+              className="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg focus:outline-none transition-colors shrink-0"
               aria-label="Open Sidebar"
             >
               <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
               </svg>
             </button>
-            <div className="flex items-center space-x-2">
+            <div className="flex items-center space-x-2 min-w-0">
               {sidebarLogo ? (
                 <img 
                   key={getLogoSettings().updatedAt || Date.now()}
                   src={getLogoUrlWithCacheBust(sidebarLogo)} 
                   alt="Hospital Logo" 
-                  className="h-6 w-auto object-contain"
+                  className="h-6 w-auto object-contain shrink-0"
                 />
               ) : null}
               <span className="text-slate-900 dark:text-slate-100 font-bold text-sm tracking-tight truncate">Record Management Portal</span>
             </div>
           </div>
-          <div className="flex items-center space-x-2">
+          <div className="flex items-center space-x-2 shrink-0">
             <FirebaseSyncIndicator isCompact={true} />
             <span className={`px-2 py-1 text-[10px] font-black rounded uppercase tracking-wider ${UNIT_DETAILS[activeUnit]?.color || 'bg-slate-700'} text-white shadow-sm`}>
               {UNIT_DETAILS[activeUnit]?.label || activeUnit || 'Unit'}
@@ -747,7 +699,7 @@ const Layout: React.FC<LayoutProps> = ({ children, activeTab, setActiveTab, onPr
         <OfflineStatusBanner />
 
         {/* Main Content */}
-        <main className="flex-1 overflow-y-auto relative p-6 md:p-8 print:p-0 print:overflow-visible">
+        <main className="flex-1 overflow-y-auto relative p-3 sm:p-6 md:p-8 print:p-0 print:overflow-visible">
           {/* Breadcrumb Navigation Trail */}
           <BreadcrumbNav 
             activeTab={activeTab} 
@@ -771,64 +723,16 @@ const Layout: React.FC<LayoutProps> = ({ children, activeTab, setActiveTab, onPr
           </div>
           {children}
 
-          {/* Layout Footer & Real-Time Status Bar */}
-          <footer className="mt-10 space-y-3 no-print">
-            {/* Real-time Unobtrusive Status Bar */}
-            <div className="bg-slate-50/90 dark:bg-slate-900/90 border border-slate-200/90 dark:border-slate-800 rounded-xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2.5 text-[11px] font-medium text-slate-600 dark:text-slate-400 shadow-2xs">
-              {/* Left Group: Real-time Backend API Connectivity & Cloud DB */}
-              <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-                {/* Backend API Real-time Health Indicator */}
-                <div 
-                  className="flex items-center space-x-1.5 px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 shadow-2xs cursor-help transition-all hover:border-slate-300 dark:hover:border-slate-600"
-                  title={apiStatus === 'online' ? `Backend API Health: Connected (${apiLatency !== null ? `${apiLatency}ms latency` : 'Active'})` : apiStatus === 'degraded' ? 'Backend API response degraded' : 'Backend API offline'}
-                >
-                  <span className="relative flex h-2 w-2">
-                    {apiStatus === 'online' && (
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                    )}
-                    <span className={`relative inline-flex rounded-full h-2 w-2 ${
-                      apiStatus === 'online' ? 'bg-emerald-500' : apiStatus === 'degraded' ? 'bg-amber-500' : 'bg-red-500'
-                    }`}></span>
-                  </span>
-                  <span className="text-[10px] font-bold text-slate-700 dark:text-slate-300 flex items-center space-x-1">
-                    <span className="text-slate-400 dark:text-slate-500 font-medium">Backend API:</span>
-                    <span className={apiStatus === 'online' ? 'text-emerald-600 dark:text-emerald-400 font-extrabold' : apiStatus === 'degraded' ? 'text-amber-600 dark:text-amber-400 font-extrabold' : 'text-red-600 dark:text-red-400 font-extrabold'}>
-                      {apiStatus === 'online' ? 'Connected' : apiStatus === 'degraded' ? 'Degraded' : 'Offline'}
-                    </span>
-                  </span>
-                  {apiStatus === 'online' && apiLatency !== null && (
-                    <span className="text-[9px] font-mono font-semibold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-900 px-1.5 py-0.2 rounded border border-slate-200/50 dark:border-slate-800">
-                      {apiLatency}ms
-                    </span>
-                  )}
-                </div>
-
-                {/* Cloud Firestore Sync Status */}
-                <div 
-                  className="flex items-center space-x-1.5 px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 shadow-2xs cursor-help"
-                  title={!isOnline ? 'Offline: Local changes cached' : isSyncing ? 'Syncing with Firestore...' : `Cloud DB Ledger: Synced. Last sync: ${lastSyncTime ? lastSyncTime.toLocaleTimeString() : 'Just now'}`}
-                >
-                  <span className="relative flex h-2 w-2">
-                    {isOnline && (
-                      <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${
-                        isSyncing ? 'bg-amber-400' : 'bg-emerald-400'
-                      }`}></span>
-                    )}
-                    <span className={`relative inline-flex rounded-full h-2 w-2 ${
-                      !isOnline ? 'bg-red-500' : isSyncing ? 'bg-amber-500' : 'bg-emerald-500'
-                    }`}></span>
-                  </span>
-                  <span className="text-[10px] font-bold text-slate-700 dark:text-slate-300 flex items-center space-x-1">
-                    <span className="text-slate-400 dark:text-slate-500 font-medium">Cloud DB:</span>
-                    <span className={!isOnline ? 'text-red-600 dark:text-red-400 font-extrabold' : isSyncing ? 'text-amber-600 dark:text-amber-400 font-extrabold' : 'text-emerald-600 dark:text-emerald-400 font-extrabold'}>
-                      {!isOnline ? 'Offline' : isSyncing ? 'Syncing...' : 'Synced'}
-                    </span>
-                  </span>
-                </div>
+          {/* Standard Portal Footer Bar */}
+          <footer className="mt-8 pt-4 border-t border-slate-200/80 dark:border-slate-800/80 no-print">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-slate-400 dark:text-slate-500 text-[11px]">
+              <div className="flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-slate-400 shrink-0" />
+                <span className="font-semibold text-slate-500 dark:text-slate-400">
+                  The Kidney Centre Portal • {UNIT_DETAILS[activeUnit]?.label || activeUnit}
+                </span>
               </div>
-
-              {/* Right Group: Real-Time Session Timer & Quick Extensions */}
-              <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
+              <div className="flex flex-wrap items-center justify-center gap-2.5">
                 {/* User Session Time Remaining */}
                 <div 
                   className={`flex items-center space-x-1.5 px-2.5 py-1 rounded-lg border text-[10px] font-mono font-bold transition-all shadow-2xs ${
@@ -864,18 +768,7 @@ const Layout: React.FC<LayoutProps> = ({ children, activeTab, setActiveTab, onPr
                     ✓ Extended +8h
                   </span>
                 )}
-              </div>
-            </div>
 
-            {/* Standard Portal Footer Bar */}
-            <div className="pt-1 flex flex-col sm:flex-row items-center justify-between gap-3 text-slate-400 dark:text-slate-500 text-[11px]">
-              <div className="flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-slate-400 shrink-0" />
-                <span className="font-semibold text-slate-500 dark:text-slate-400">
-                  The Kidney Centre Portal • {UNIT_DETAILS[activeUnit]?.label || activeUnit}
-                </span>
-              </div>
-              <div className="flex items-center gap-3">
                 <button
                   onClick={() => setShortcutsOpen(true)}
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-[10px] uppercase tracking-wider transition-all border border-slate-200/80 dark:border-slate-700 active:scale-95 cursor-pointer shadow-2xs"

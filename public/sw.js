@@ -1,9 +1,9 @@
-// The Kidney Centre - Progressive Web App Service Worker v3
+// The Kidney Centre - Progressive Web App Service Worker v5
 // Provides offline capability, asset caching, and offline screen fallback for installed mobile & desktop PWA.
 
-const CACHE_NAME = 'kidney-centre-v3';
-const DATA_CACHE_NAME = 'kidney-centre-data-v3';
-const DRAFT_CACHE_NAME = 'kidney-centre-drafts-v3';
+const CACHE_NAME = 'kidney-centre-v5';
+const DATA_CACHE_NAME = 'kidney-centre-data-v5';
+const DRAFT_CACHE_NAME = 'kidney-centre-drafts-v5';
 
 // Essential App Shell resources to precache
 const STATIC_ASSETS = [
@@ -21,7 +21,7 @@ const STATIC_ASSETS = [
 
 // 1. Installation Phase
 self.addEventListener('install', (event) => {
-  console.log('[Service Worker] Installing MediLog Clinical Service Worker v3...');
+  console.log('[Service Worker] Installing MediLog Clinical Service Worker v5...');
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
       console.log('[Service Worker] Pre-caching static app shell & offline assets...');
@@ -34,7 +34,7 @@ self.addEventListener('install', (event) => {
 
 // 2. Activation Phase - Clean up outdated caches
 self.addEventListener('activate', (event) => {
-  console.log('[Service Worker] Activating MediLog Service Worker v3...');
+  console.log('[Service Worker] Activating MediLog Service Worker v5...');
   event.waitUntil(
     caches.keys().then((cacheNames) => {
       return Promise.all(
@@ -80,11 +80,12 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Bypass Vite dev-server internal endpoints only (do not block built .js or .css bundles)
+  // Bypass Vite dev-server internal endpoints & source modules when online so hot edits always show immediately
   if (
     url.pathname.startsWith('/@vite/') ||
     url.pathname.startsWith('/@id/') ||
     url.pathname.startsWith('/@fs/') ||
+    url.pathname.startsWith('/node_modules/') ||
     url.search.includes('import') ||
     url.search.includes('t=')
   ) {
@@ -110,7 +111,8 @@ self.addEventListener('fetch', (event) => {
             return cachedResponse;
           }
           if (url.pathname === '/api/health') {
-            return new Response(JSON.stringify({ status: 'offline_cached', timestamp: new Date().toISOString() }), {
+            return new Response(JSON.stringify({ status: 'offline', offline: true, timestamp: new Date().toISOString() }), {
+              status: 503,
               headers: { 'Content-Type': 'application/json' }
             });
           }
@@ -123,7 +125,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // B. Handle SPA Navigation (HTML Pages)
+  // B. Handle SPA Navigation (HTML Pages) - Network First
   if (event.request.mode === 'navigate') {
     event.respondWith(
       fetch(event.request)
@@ -137,14 +139,14 @@ self.addEventListener('fetch', (event) => {
           return networkResponse;
         })
         .catch(async () => {
-          // Device is offline: Serve cached app shell or dedicated offline fallback
-          const cachedIndex = (await caches.match('/index.html')) || (await caches.match('/'));
-          if (cachedIndex) {
-            return cachedIndex;
-          }
+          // Device is offline: Serve self-contained offline page first so Tailwind CDN failure never breaks the UI
           const cachedOffline = await caches.match('/offline.html');
           if (cachedOffline) {
             return cachedOffline;
+          }
+          const cachedIndex = (await caches.match('/index.html')) || (await caches.match('/'));
+          if (cachedIndex) {
+            return cachedIndex;
           }
           return new Response('You are offline. Please connect to internet.', {
             status: 200,
@@ -155,11 +157,43 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // C. Handle Static Assets (JS, CSS, Images, SVGs, Fonts) with Stale-While-Revalidate and safe offline fallback
+  // C. Handle App Code & Styles (.js, .tsx, .ts, .css) with NETWORK-FIRST so code updates apply immediately!
+  const isCodeOrStyle =
+    event.request.destination === 'script' ||
+    event.request.destination === 'style' ||
+    /\.(js|jsx|ts|tsx|css)$/i.test(url.pathname) ||
+    url.pathname.startsWith('/assets/');
+
+  if (isCodeOrStyle) {
+    event.respondWith(
+      fetch(event.request)
+        .then((networkResponse) => {
+          if (networkResponse && networkResponse.status === 200) {
+            const responseToCache = networkResponse.clone();
+            caches.open(CACHE_NAME).then((cache) => {
+              cache.put(event.request, responseToCache);
+            });
+          }
+          return networkResponse;
+        })
+        .catch(async () => {
+          const cachedResponse = await caches.match(event.request);
+          if (cachedResponse) {
+            return cachedResponse;
+          }
+          if (event.request.destination === 'script' || /\.(js|ts|tsx)$/i.test(url.pathname)) {
+            return new Response('/* Offline fallback script */', { status: 200, headers: { 'Content-Type': 'application/javascript' } });
+          }
+          return new Response('Offline', { status: 200 });
+        })
+    );
+    return;
+  }
+
+  // D. Other Static Assets (SVGs, Icons, Manifest) - Stale-While-Revalidate
   event.respondWith(
     caches.match(event.request).then(async (cachedResponse) => {
       if (cachedResponse) {
-        // Return cached version immediately, background revalidate
         fetch(event.request).then((networkResponse) => {
           if (networkResponse && networkResponse.status === 200) {
             caches.open(CACHE_NAME).then((cache) => {
@@ -180,12 +214,6 @@ self.addEventListener('fetch', (event) => {
         }
         return networkResponse;
       } catch (err) {
-        // If offline and request is for a script or module, return index.html or empty JS fallback
-        if (event.request.destination === 'script' || event.request.url.includes('.js') || event.request.url.includes('.tsx') || event.request.url.includes('.ts')) {
-          const cachedIndex = await caches.match('/index.html');
-          if (cachedIndex) return cachedIndex;
-          return new Response('/* Offline fallback script */', { status: 200, headers: { 'Content-Type': 'application/javascript' } });
-        }
         const cachedOffline = await caches.match('/offline.html');
         if (cachedOffline) return cachedOffline;
         return new Response('Offline', { status: 200 });

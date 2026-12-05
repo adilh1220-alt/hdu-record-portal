@@ -13,6 +13,7 @@ import { useSearch } from '../contexts/SearchContext';
 import { useToast } from '../contexts/ToastContext';
 import { useLoading } from '../contexts/LoadingContext';
 import { activityService } from '../services/activityService';
+import { haptic } from '../services/hapticService';
 import { INVENTORY_CATEGORIES, INVENTORY_UNITS } from '../constants';
 import Modal from './Modal';
 import ConfirmModal from './ConfirmModal';
@@ -345,6 +346,7 @@ const InventoryTable: React.FC = () => {
   const handleDeleteClick = (e: React.MouseEvent, id: string) => {
     e.stopPropagation();
     if (!isAdmin) return;
+    haptic.tap();
     setIdToDelete(id);
     setIsConfirmOpen(true);
   };
@@ -415,10 +417,12 @@ const InventoryTable: React.FC = () => {
     if (!expiryDate) errors.expiryDate = "Expiry date required";
 
     if (Object.keys(errors).length > 0) {
+      haptic.warning();
       setFormErrors(errors);
       return;
     }
 
+    haptic.save();
     setIsSaving(true);
     try {
       const currentDisplayName = currentUser?.displayName || currentUser?.email || 'Staff';

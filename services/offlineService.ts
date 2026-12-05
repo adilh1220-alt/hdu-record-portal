@@ -225,9 +225,17 @@ class OfflineService {
     }
 
     try {
+      const hadController = Boolean(navigator.serviceWorker.controller);
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (hadController && !sessionStorage.getItem('medilog_sw_upgraded_v5')) {
+          sessionStorage.setItem('medilog_sw_upgraded_v5', '1');
+          window.location.reload();
+        }
+      });
+
       this.swRegistration = await navigator.serviceWorker.register('/sw.js', { scope: '/' });
       console.log('[Service Worker] Registered successfully with scope:', this.swRegistration.scope);
-      // Ensure mobile devices immediately pull latest SW v2 without waiting for browser restart
+      // Ensure mobile devices immediately pull latest SW v5 without waiting for browser restart
       this.swRegistration.update().catch(() => {});
     } catch (err) {
       console.warn('[Service Worker] Registration error / skipped:', err);

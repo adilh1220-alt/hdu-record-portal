@@ -18,7 +18,25 @@ export default defineConfig(({ mode }) => {
         alias: {
           '@': path.resolve(__dirname, '.'),
         },
-        dedupe: ['react', 'react-dom']
+        dedupe: [
+          'react',
+          'react-dom',
+          'firebase',
+          '@firebase/app',
+          '@firebase/auth',
+          '@firebase/component',
+          '@firebase/firestore',
+          '@firebase/storage',
+          '@firebase/util'
+        ]
+      },
+      optimizeDeps: {
+        include: [
+          'firebase/app',
+          'firebase/auth',
+          'firebase/firestore',
+          'firebase/storage'
+        ]
       }
     };
 });

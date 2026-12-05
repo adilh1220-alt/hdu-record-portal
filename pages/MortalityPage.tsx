@@ -12,6 +12,7 @@ import { useSearch } from '../contexts/SearchContext';
 import { useToast } from '../contexts/ToastContext';
 import { useLoading } from '../contexts/LoadingContext';
 import { activityService } from '../services/activityService';
+import { haptic } from '../services/hapticService';
 import { CONSULTANTS, CATEGORIES, LOCATIONS, CODE_STATUSES, UNIT_DETAILS } from '../constants';
 import Modal from '../components/Modal';
 import ConfirmModal from '../components/ConfirmModal';
@@ -141,7 +142,11 @@ const MortalityForm = React.memo(({ editingPatient, autoSerialNo, onSave, isSavi
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!isFormValid || isSaving) return;
+    if (!isFormValid || isSaving) {
+      haptic.warning();
+      return;
+    }
+    haptic.save();
 
     try {
       localStorage.removeItem(STORAGE_KEY);
@@ -1039,7 +1044,7 @@ const MortalityPage: React.FC = () => {
                           </button>
                         )}
                         {isAdmin && (
-                            <button onClick={(e) => { e.stopPropagation(); setIdToDelete(p.id); setIsConfirmOpen(true); }} className="p-2 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-all active:scale-95">
+                            <button onClick={(e) => { e.stopPropagation(); haptic.tap(); setIdToDelete(p.id); setIsConfirmOpen(true); }} className="p-2 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-all active:scale-95">
                                 <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
                             </button>
                         )}

@@ -8,6 +8,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { useUnit } from '../contexts/UnitContext';
 import { useToast } from '../contexts/ToastContext';
 import { activityService } from '../services/activityService';
+import { haptic } from '../services/hapticService';
 import { TASK_PRIORITIES, PRIORITY_COLORS, UNIT_DETAILS } from '../constants';
 import Modal from '../components/Modal';
 import ConfirmModal from '../components/ConfirmModal';
@@ -144,8 +145,12 @@ const TasksPage: React.FC = () => {
 
   const handleAddTask = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title.trim() || isSaving) return;
+    if (!title.trim() || isSaving) {
+      if (!title.trim()) haptic.warning();
+      return;
+    }
 
+    haptic.save();
     setIsSaving(true);
     try {
       const taskTitle = title.trim().toUpperCase();
@@ -321,7 +326,7 @@ const TasksPage: React.FC = () => {
                   </span>
                   <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                     <button 
-                      onClick={() => { setIdToDelete(task.id); setIsConfirmOpen(true); }}
+                      onClick={() => { haptic.tap(); setIdToDelete(task.id); setIsConfirmOpen(true); }}
                       className="p-1 text-slate-300 hover:text-red-600 transition-colors"
                     >
                       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>

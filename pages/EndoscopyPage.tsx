@@ -13,6 +13,7 @@ import { useConfirm } from '../contexts/ConfirmContext';
 import { useToast } from '../contexts/ToastContext';
 import { useLoading } from '../contexts/LoadingContext';
 import { activityService } from '../services/activityService';
+import { haptic } from '../services/hapticService';
 import { ENDOSCOPY_DOCTORS, ENDOSCOPY_PROCEDURES, UNIT_DETAILS, CONSULTANTS, CATEGORIES, CODE_STATUSES, TRIAGE_PRIORITIES, TRANSFER_DISCHARGE_STATUSES, formatProcedureDisplay } from '../constants';
 import Modal from '../components/Modal';
 import ConfirmModal from '../components/ConfirmModal';
@@ -89,7 +90,7 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
   // Quick admission form state in Patient selector modal
   const [admName, setAdmName] = useState('');
   const [admRegNo, setAdmRegNo] = useState('');
-  const [admGender, setAdmGender] = useState('Male');
+  const [admGender, setAdmGender] = useState('');
   const [admCategory, setAdmCategory] = useState<any>('Medicine');
   const [admLocation, setAdmLocation] = useState('');
   const [admCodeStatus, setAdmCodeStatus] = useState<any>('Full Code');
@@ -118,7 +119,7 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
   const handleSelectActivePatient = (patient: Patient) => {
     setFormRegNo(patient.regNo || '');
     setFormName(patient.name || '');
-    setFormGender(patient.gender || 'Male');
+    setFormGender(patient.gender || '');
     setFormDoctor(patient.consultant || '');
     setProcedureSearch('');
     setFormProcedure('');
@@ -130,8 +131,8 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
 
   const handleQuickAdmitPatient = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!admName || !admRegNo || !admConsultant || !admLocation) {
-      alert("Please fill in all required fields.");
+    if (!admName.trim() || !admRegNo.trim() || !admGender || !admConsultant || !admLocation.trim()) {
+      showToast("Please fill in Patient Name, MRN, Gender, Location, and Consultant.", "warning", "Missing Patient Details");
       return;
     }
     setAdmIsSaving(true);
@@ -167,7 +168,7 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
       // Clear the quick admission fields
       setAdmName('');
       setAdmRegNo('');
-      setAdmGender('Male');
+      setAdmGender('');
       setAdmCategory('Medicine');
       setAdmLocation('');
       setAdmCodeStatus('Full Code');
@@ -275,7 +276,7 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
   
   // New report form states
   const [formAge, setFormAge] = useState('');
-  const [formGender, setFormGender] = useState('Male');
+  const [formGender, setFormGender] = useState('');
   const [formDob, setFormDob] = useState('');
   const [formReferringPhysician, setFormReferringPhysician] = useState('');
   const [formIndications, setFormIndications] = useState('');
@@ -538,7 +539,7 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
     setFormDate(draftToRestore.date || new Date().toISOString().split('T')[0]);
     setFormTime(draftToRestore.time || new Date().toTimeString().split(' ')[0].substring(0, 5));
     setFormAge(draftToRestore.age || '');
-    setFormGender(draftToRestore.gender || 'Male');
+    setFormGender(draftToRestore.gender || '');
     setFormDob(draftToRestore.dob || '');
     setFormReferringPhysician(draftToRestore.referringPhysician || '');
     setFormIndications(draftToRestore.indications || '');
@@ -595,7 +596,7 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
     setFormDate(new Date().toISOString().split('T')[0]);
     setFormTime(new Date().toTimeString().split(' ')[0].substring(0, 5));
     setFormAge('');
-    setFormGender('Male');
+    setFormGender('');
     setFormDob('');
     setFormReferringPhysician('');
     setFormIndications('');
@@ -1107,7 +1108,7 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
       setFormDate(draft?.date ?? editingRecord.date);
       setFormTime(draft?.time ?? (editingRecord.time || ''));
       setFormAge(draft?.age ?? (editingRecord.age || ''));
-      setFormGender(draft?.gender ?? (editingRecord.gender || 'Male'));
+      setFormGender(draft?.gender ?? (editingRecord.gender || ''));
       setFormDob(draft?.dob ?? (editingRecord.dob || ''));
       setFormReferringPhysician(draft?.referringPhysician ?? (editingRecord.referringPhysician || ''));
       setFormIndications(draft?.indications ?? (editingRecord.indications || ''));
@@ -1143,6 +1144,7 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
       setFormSerialNo(draft?.serialNo ?? editingRecord.serialNo);
       setActiveTemplateId(draft?.activeTemplateId ?? null);
       setActiveFormTab('demographics');
+      setShowValidationErrors(false);
     } else {
       // For a new record, reset form fields to empty first
       setFormName('');
@@ -1154,7 +1156,7 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
       setFormDate(new Date().toISOString().split('T')[0]);
       setFormTime(new Date().toTimeString().split(' ')[0].substring(0, 5));
       setFormAge('');
-      setFormGender('Male');
+      setFormGender('');
       setFormDob('');
       setFormReferringPhysician('');
       setFormIndications('');
@@ -1183,6 +1185,7 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
       setFormImages([]);
       setActiveTemplateId(null);
       setActiveFormTab('demographics');
+      setShowValidationErrors(false);
 
       // Check if we have a draft in LocalStorage for new endoscopy records
       const savedDraft = localStorage.getItem(`hdu_draft_endoscopy_${activeUnit}`);
@@ -1324,9 +1327,46 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
     return localSelectedDate > localToday;
   }, [formDate]);
 
+  const isRegNoInvalid = useMemo(() => {
+    const clean = formRegNo.trim();
+    return !clean || clean.length < 2 || !/^\d+$/.test(clean);
+  }, [formRegNo]);
+
+  const isNameInvalid = useMemo(() => {
+    const clean = formName.trim();
+    return !clean || clean.length < 2 || !/[a-zA-Z]/.test(clean);
+  }, [formName]);
+
+  const isAgeInvalid = useMemo(() => {
+    const clean = String(formAge ?? '').trim();
+    if (!clean) return true;
+    const num = Number(clean);
+    return isNaN(num) || !Number.isFinite(num) || num < 1 || num > 120;
+  }, [formAge]);
+
+  const isGenderInvalid = useMemo(() => {
+    return !formGender || !['Male', 'Female', 'Other'].includes(formGender);
+  }, [formGender]);
+
+  const genderMismatchWarning = useMemo(() => {
+    const cleanName = formName.trim();
+    if (!cleanName || !formGender) return null;
+
+    const femaleIndicator = /\b(MRS|MISS|MS|MST|BIBI|BEGUM|KHATOON|BANO|KUMARI|SMT|AYESHA|FATIMA|ZAINAB|MARIAM|MARYAM|SANA|AMNA|HINA|BUSHRA|SHAZIA|NASREEN|KULSOOM|FARHANA|RUBINA|TAHIRA|UZMA|SADIA|NIDA|IQRA|MAHNOOR|AROOJ|RABIA|SAIMA|ASMA|SAMINA|NAZIA|SHABNAM|FOZIA|NUSRAT|RUKHSANA|YASMIN|PARVEEN|KHALIDA|SHAHIDA|RAZIA|SURAIYA)\b|\b(D\/O|W\/O)\b/i;
+    const maleIndicator = /\b(MR|MASTER|HAJI|MUHAMMAD|MOHAMMAD|AHMED|AHMAD|USMAN|BILAL|HAMZA|ZAIN|HASSAN|HUSSAIN|TARIQ|KHALID|IMRAN|SALMAN|FARHAN|KAMRAN|ADNAN|IRFAN|ARSLAN|FAISAL|WAQAS|SAJID|ZAHID|MAJID|NADEEM|SHAHID|ASIF|ATIF|SOHAIL|RASHID|JAVED|AKRAM|ASLAM|ANWAR|IQBAL)\b|\b(S\/O)\b/i;
+
+    if (formGender === 'Male' && femaleIndicator.test(cleanName)) {
+      return `Name "${cleanName}" suggests Female, but Gender is set to Male. Please verify!`;
+    }
+    if (formGender === 'Female' && maleIndicator.test(cleanName)) {
+      return `Name "${cleanName}" suggests Male, but Gender is set to Female. Please verify!`;
+    }
+    return null;
+  }, [formName, formGender]);
+
   const isFormValid = useMemo(() => {
-    return Boolean(formName.trim() && formRegNo.trim() && formDoctor && formProcedure && formDate && !isDateInFuture);
-  }, [formName, formRegNo, formDoctor, formProcedure, formDate, isDateInFuture]);
+    return Boolean(!isNameInvalid && !isRegNoInvalid && !isAgeInvalid && !isGenderInvalid && formDoctor && formProcedure && formDate && !isDateInFuture);
+  }, [isNameInvalid, isRegNoInvalid, isAgeInvalid, isGenderInvalid, formDoctor, formProcedure, formDate, isDateInFuture]);
 
   const handleSort = (key: SortKey) => {
     setSortConfig(prev => {
@@ -1782,12 +1822,20 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
     setShowValidationErrors(true);
     
     const errors: string[] = [];
-    if (!formRegNo.trim()) {
-      errors.push("MR Number");
+    if (isRegNoInvalid) {
+      errors.push("MR Number (min 2 digits)");
     }
     
-    if (!formName.trim()) {
-      errors.push("Patient Name");
+    if (isNameInvalid) {
+      errors.push("Patient Full Name");
+    }
+
+    if (isAgeInvalid) {
+      errors.push("Valid Age (1–120)");
+    }
+
+    if (isGenderInvalid) {
+      errors.push("Gender");
     }
     
     if (!formDate) {
@@ -1805,13 +1853,14 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
     }
 
     if (errors.length > 0) {
+      haptic.warning();
       setActiveFormTab('demographics');
       
       const missingList = errors.join(', ');
       showToast(
-        `Please complete the following required fields: ${missingList}`,
+        `Please complete/verify patient details: ${missingList}`,
         'warning',
-        'Incomplete Form Details'
+        'Patient Details Required'
       );
     }
   };
@@ -1819,12 +1868,30 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
   const handleSubmit = async (e?: React.FormEvent, shouldPrint = false) => {
     if (e) e.preventDefault();
     if (!isFormValid) {
+      haptic.warning();
       handleFormValidationFailure();
       return;
     }
 
+    if (genderMismatchWarning) {
+      haptic.tap();
+      const proceedWithGender = await confirm({
+        title: "Verify Patient Gender",
+        message: `${genderMismatchWarning}\n\nPatient: ${formName.trim().toUpperCase()} (${formAge} yrs / ${formGender})\nAre you sure the selected Gender (${formGender}) is correct?`,
+        confirmLabel: `Yes, Save as ${formGender}`,
+        cancelLabel: "Fix Gender",
+        variant: "warning"
+      });
+      if (!proceedWithGender) {
+        setActiveFormTab('demographics');
+        setShowValidationErrors(true);
+        return;
+      }
+    }
+
     const hasInvalidImageTitles = formImages.some(img => isImageTitleInvalid(img.title));
     if (hasInvalidImageTitles) {
+      haptic.warning();
       setShowValidationErrors(true);
       setActiveFormTab('narrative');
       showToast(
@@ -1836,6 +1903,7 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
     }
 
     if (isSaving) return;
+    haptic.save();
     setIsSaving(true);
     try {
       const recordRef = editingRecord ? doc(db, 'endoscopy_records', editingRecord.id) : doc(collection(db, 'endoscopy_records'));
@@ -2181,64 +2249,63 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
     
     return (
       <>
-        <div className="bg-[#f1f5f9] min-h-screen text-slate-800 p-6 flex flex-col space-y-6 select-none rounded-2xl border border-slate-300 shadow-2xl relative overflow-hidden">
+        <div className="bg-[#f1f5f9] min-h-screen text-slate-800 p-4 sm:p-6 flex flex-col space-y-5 sm:space-y-6 select-none rounded-2xl border border-slate-300 shadow-2xl relative overflow-hidden">
           {/* Subtle Ambient Decorative Glows with very low opacity */}
           <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-gradient-to-br from-indigo-500/5 to-purple-500/0 rounded-full blur-3xl pointer-events-none" />
           <div className="absolute bottom-0 left-0 w-[300px] h-[300px] bg-gradient-to-tr from-teal-500/5 to-emerald-500/0 rounded-full blur-3xl pointer-events-none" />
 
           {/* Workspace Top Header Bar */}
-          <div className="flex flex-col md:flex-row md:items-center justify-between border-b border-slate-300 pb-4 gap-4 relative z-10">
-            <div className="flex flex-col gap-2.5">
-              {/* TOP: Headings & Icon */}
-              <div className="flex items-center space-x-3 shrink-0">
-                <div className="p-2.5 bg-gradient-to-br from-red-600 via-rose-600 to-pink-600 text-white rounded-xl shadow-md shadow-red-500/20 ring-2 ring-red-100 flex items-center justify-center shrink-0">
+          <div className="flex flex-col md:flex-row md:items-center justify-between border-b border-slate-300 pb-4 gap-4 relative z-10 min-w-0">
+            <div className="flex items-center justify-between md:justify-start gap-3 w-full md:w-auto min-w-0">
+              {/* LEFT: Headings & Icon */}
+              <div className="flex items-center space-x-2.5 sm:space-x-3 min-w-0">
+                <div className="p-2 sm:p-2.5 bg-gradient-to-br from-red-600 via-rose-600 to-pink-600 text-white rounded-xl shadow-md shadow-red-500/20 ring-2 ring-red-100 flex items-center justify-center shrink-0">
                   <GastroScopeIcon className="w-5 h-5 text-white" glow />
                 </div>
-                <div className="whitespace-nowrap">
-                  <h2 className="text-sm font-black tracking-tight text-slate-900 flex items-center space-x-2 whitespace-nowrap">
-                    <span className="whitespace-nowrap">Endoscopy Report Studio</span>
+                <div className="min-w-0">
+                  <h2 className="text-xs sm:text-sm font-black tracking-tight text-slate-900 flex items-center space-x-1.5 sm:space-x-2">
+                    <span className="truncate">Endoscopy Report Studio</span>
                     <span className="w-2 h-2 rounded-full bg-red-600 animate-pulse shrink-0" />
                   </h2>
-                  <p className="text-[10px] text-slate-500 font-bold uppercase tracking-wider whitespace-nowrap">
+                  <p className="text-[9px] sm:text-[10px] text-slate-500 font-bold uppercase tracking-wider truncate">
                     Clinical Procedure Reports
                   </p>
                 </div>
               </div>
 
-              {/* BOTTOM: Exit Workspace Button */}
-              <div className="flex items-center space-x-3">
-                <button
-                  onClick={() => {
-                    if (!isSaving) {
-                      const hasContent = !!(
-                        formName || formRegNo || formDoctor || formProcedure || 
-                        formFindings || formEsophagusFindings || formStomachFindings || formAntrumFindings || 
-                        formDuodenumFindings || formDuodenum2ndPartFindings || formColonFindings || formDiagnosis || 
-                        formIndications || formRecommendations
-                      );
-                      if (hasContent) {
-                        setIsExitConfirmOpen(true);
-                      } else {
-                        setIsWorkspaceOpen(false);
-                        setEditingRecord(null);
-                        if (onExit) onExit();
-                      }
+              {/* TOP RIGHT: Exit Button */}
+              <button
+                onClick={() => {
+                  if (!isSaving) {
+                    const hasContent = !!(
+                      formName || formRegNo || formDoctor || formProcedure || 
+                      formFindings || formEsophagusFindings || formStomachFindings || formAntrumFindings || 
+                      formDuodenumFindings || formDuodenum2ndPartFindings || formColonFindings || formDiagnosis || 
+                      formIndications || formRecommendations
+                    );
+                    if (hasContent) {
+                      setIsExitConfirmOpen(true);
+                    } else {
+                      setIsWorkspaceOpen(false);
+                      setEditingRecord(null);
+                      if (onExit) onExit();
                     }
-                  }}
-                  className="flex items-center space-x-2 text-slate-600 hover:text-rose-600 transition-all bg-white hover:bg-rose-50 border border-slate-300 hover:border-rose-400 px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider cursor-pointer active:scale-95 shadow-sm shrink-0"
-                >
-                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-                  </svg>
-                  <span className="whitespace-nowrap">Exit Workspace</span>
-                </button>
-              </div>
+                  }
+                }}
+                className="flex items-center space-x-1.5 text-slate-600 hover:text-rose-600 transition-all bg-white hover:bg-rose-50 border border-slate-300 hover:border-rose-400 px-2.5 sm:px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider cursor-pointer active:scale-95 shadow-sm shrink-0"
+                title="Exit Workspace"
+              >
+                <svg className="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                </svg>
+                <span className="whitespace-nowrap">Exit</span>
+              </button>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 self-end md:self-auto">
+            <div className="flex flex-wrap items-center justify-start md:justify-end gap-2 sm:gap-3 w-full md:w-auto min-w-0">
               {/* Procedure Template Selection */}
-              <div className="flex items-center space-x-2">
-                <span className="hidden sm:inline text-[9px] font-bold text-slate-500 uppercase tracking-wider">PREFILL TEMPLATE:</span>
+              <div className="flex items-center space-x-2 w-full sm:w-auto min-w-0">
+                <span className="hidden sm:inline text-[9px] font-bold text-slate-500 uppercase tracking-wider shrink-0">PREFILL TEMPLATE:</span>
                 <select
                   value={activeTemplateId || ""}
                   onChange={(e) => {
@@ -2246,7 +2313,7 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
                       applyMasterTemplate(e.target.value);
                     }
                   }}
-                  className="bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-[10px] font-bold uppercase tracking-wider rounded-lg px-3 py-1.5 outline-none focus:ring-1 focus:ring-teal-500/40 cursor-pointer transition-all shadow-sm"
+                  className="w-full sm:w-auto max-w-full min-w-0 bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-[10px] font-bold uppercase tracking-wider rounded-lg px-2.5 sm:px-3 py-1.5 outline-none focus:ring-1 focus:ring-teal-500/40 cursor-pointer transition-all shadow-sm truncate"
                 >
                   <option value="" disabled className="bg-white text-slate-800">-- SELECT PROCEDURE TEMPLATE --</option>
                   <optgroup label="Upper GI Endoscopy (EGD)" className="font-bold text-slate-900 bg-slate-100">
@@ -2309,9 +2376,9 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
                     }
                   }
                 }}
-                className="px-3 py-1.5 text-rose-600 hover:text-rose-700 bg-white hover:bg-rose-50 border border-rose-300 hover:border-rose-400 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer flex items-center space-x-1.5 active:scale-95 shadow-sm"
+                className="px-2.5 sm:px-3 py-1.5 text-rose-600 hover:text-rose-700 bg-white hover:bg-rose-50 border border-rose-300 hover:border-rose-400 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer flex items-center space-x-1.5 active:scale-95 shadow-sm whitespace-nowrap"
               >
-                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                <svg className="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
                 </svg>
                 <span>Discard Changes</span>
@@ -2333,13 +2400,13 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
                   }
                 }}
                 disabled={isSaving}
-                className="px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider flex items-center space-x-1.5 transition-all bg-amber-50 hover:bg-amber-100 text-amber-700 hover:text-amber-800 border border-amber-300 hover:border-amber-400 cursor-pointer active:scale-95 shadow-sm"
+                className="px-2.5 sm:px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider flex items-center space-x-1.5 transition-all bg-amber-50 hover:bg-amber-100 text-amber-700 hover:text-amber-800 border border-amber-300 hover:border-amber-400 cursor-pointer active:scale-95 shadow-sm whitespace-nowrap"
                 title="Reset Form"
               >
-                <svg className="w-3.5 h-3.5 text-amber-600" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                <svg className="w-3.5 h-3.5 text-amber-600 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
                 </svg>
-                <span>Reset Form</span>
+                <span>Reset</span>
               </button>
 
               <button
@@ -2350,18 +2417,18 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
                     setIsPreviewOpen(true);
                   }
                 }}
-                className={`px-3.5 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider flex items-center space-x-1.5 transition-all cursor-pointer active:scale-95 ${
+                className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider flex items-center space-x-1.5 transition-all cursor-pointer active:scale-95 whitespace-nowrap ${
                   isFormValid 
                     ? 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700 hover:text-indigo-800 border border-indigo-300 hover:border-indigo-400 shadow-sm' 
                     : 'bg-slate-50 text-slate-400 border border-slate-300 cursor-not-allowed opacity-60'
                 }`}
                 title="Preview Medical Print Report (Click to validate)"
               >
-                <svg className={`w-3.5 h-3.5 ${isFormValid ? 'text-indigo-600' : 'text-slate-400'}`} fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                <svg className={`w-3.5 h-3.5 shrink-0 ${isFormValid ? 'text-indigo-600' : 'text-slate-400'}`} fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
                   <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                 </svg>
-                <span>Report Preview</span>
+                <span>Preview</span>
               </button>
 
               <button
@@ -2373,18 +2440,18 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
                     handleSubmit(e, false);
                   }
                 }}
-                disabled={isSaving || !isFormValid}
-                className={`px-3.5 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider flex items-center space-x-1.5 transition-all ${
+                disabled={isSaving}
+                className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider flex items-center space-x-1.5 transition-all whitespace-nowrap ${
                   isFormValid && !isSaving
                     ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 hover:text-emerald-800 border border-emerald-300 hover:border-emerald-400 shadow-sm animate-green-gentle-pulse cursor-pointer active:scale-95' 
-                    : 'bg-slate-50 text-slate-400 border border-slate-300 cursor-not-allowed opacity-60'
+                    : 'bg-slate-50 text-slate-400 border border-slate-300 cursor-pointer opacity-75 hover:opacity-100'
                 }`}
-                title={!formDate ? "Please select a Procedure Date" : isDateInFuture ? "Procedure Date cannot be in the future" : !isFormValid ? "Please fill all required fields" : "Save Records"}
+                title={!formDate ? "Please select a Procedure Date" : isDateInFuture ? "Procedure Date cannot be in the future" : !isFormValid ? "Click to highlight missing patient details" : "Save Records"}
               >
-                <svg className={`w-3.5 h-3.5 ${isFormValid ? 'text-emerald-600' : 'text-slate-400'}`} fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                <svg className={`w-3.5 h-3.5 shrink-0 ${isFormValid ? 'text-emerald-600' : 'text-slate-400'}`} fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
                 </svg>
-                <span>{isSaving ? 'Saving...' : 'Save Records'}</span>
+                <span>{isSaving ? 'Saving...' : 'Save'}</span>
               </button>
 
               <button
@@ -2396,15 +2463,15 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
                     handleSubmit(e, true);
                   }
                 }}
-                disabled={isSaving || !isFormValid}
-                className={`px-4 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider flex items-center space-x-1.5 transition-all ${
+                disabled={isSaving}
+                className={`px-3 sm:px-4 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider flex items-center space-x-1.5 transition-all whitespace-nowrap ${
                   isFormValid && !isSaving 
                     ? 'bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-500 hover:to-indigo-600 text-white shadow-md shadow-indigo-600/15 hover:shadow-lg hover:shadow-indigo-600/20 border border-indigo-700/50 animate-gentle-pulse cursor-pointer active:scale-95' 
-                    : 'bg-slate-100 text-slate-400 border border-slate-300 cursor-not-allowed opacity-60'
+                    : 'bg-slate-100 text-slate-400 border border-slate-300 cursor-pointer opacity-75 hover:opacity-100'
                 }`}
-                title={!formDate ? "Please select a Procedure Date" : isDateInFuture ? "Procedure Date cannot be in the future" : !isFormValid ? "Please fill all required fields" : "Save and Download"}
+                title={!formDate ? "Please select a Procedure Date" : isDateInFuture ? "Procedure Date cannot be in the future" : !isFormValid ? "Click to highlight missing patient details" : "Save and Download"}
               >
-                <svg className={`w-3.5 h-3.5 ${isFormValid ? 'text-white' : 'text-slate-400'}`} fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                <svg className={`w-3.5 h-3.5 shrink-0 ${isFormValid ? 'text-white' : 'text-slate-400'}`} fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
                 </svg>
                 <span>{isSaving ? 'Saving...' : 'Save and Download'}</span>
@@ -2532,14 +2599,14 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
                       }}
                       placeholder="Enter MRN/Reg No (Max 8 digits)"
                       className={`w-full px-4 py-3 bg-white border rounded-xl text-xs font-bold text-slate-800 outline-none focus:ring-2 focus:border-indigo-500/50 hover:border-slate-400 transition-all ${
-                        showValidationErrors && !formRegNo.trim()
+                        showValidationErrors && isRegNoInvalid
                           ? 'border-rose-500 ring-2 ring-rose-500/10 shadow-[0_0_8px_rgba(244,63,94,0.15)]' 
                           : 'border-slate-300 focus:ring-indigo-500/10'
                       }`}
                     />
-                    {showValidationErrors && !formRegNo.trim() && (
-                      <p className="text-[8px] font-black text-red-500 uppercase tracking-wider mt-1 animate-pulse">
-                        ⚠️ MRN/Reg No is required
+                    {showValidationErrors && isRegNoInvalid && (
+                      <p className="text-[9px] font-black text-red-500 uppercase tracking-wider mt-1 animate-pulse">
+                        ⚠️ {!formRegNo.trim() ? 'MRN/Reg No is required' : 'Enter valid MRN (min 2 digits)'}
                       </p>
                     )}
                   </div>
@@ -2552,38 +2619,75 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
                       onChange={(e) => setFormName(e.target.value.toUpperCase())}
                       placeholder="Enter patient complete name"
                       className={`w-full px-4 py-3 bg-white border rounded-xl text-xs font-bold text-slate-800 uppercase outline-none focus:ring-2 focus:border-indigo-500/50 hover:border-slate-400 transition-all ${
-                        showValidationErrors && !formName.trim()
+                        showValidationErrors && isNameInvalid
                           ? 'border-rose-500 ring-2 ring-rose-500/10 shadow-[0_0_8px_rgba(244,63,94,0.15)]' 
                           : 'border-slate-300 focus:ring-indigo-500/10'
                       }`}
                     />
-                    {showValidationErrors && !formName.trim() && (
-                      <p className="text-[8px] font-black text-red-500 uppercase tracking-wider mt-1 animate-pulse">
-                        ⚠️ Patient Full Name is required
+                    {showValidationErrors && isNameInvalid && (
+                      <p className="text-[9px] font-black text-red-500 uppercase tracking-wider mt-1 animate-pulse">
+                        ⚠️ {!formName.trim() ? 'Patient Full Name is required' : 'Enter a valid patient name'}
                       </p>
                     )}
                   </div>
                   <div className="space-y-2">
-                    <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Age (In Years)</label>
+                    <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Age (In Years) *</label>
                     <input
-                      type="number"
+                      type="text"
+                      inputMode="numeric"
+                      pattern="[0-9]*"
+                      required
                       value={formAge}
-                      onChange={(e) => setFormAge(e.target.value)}
+                      onChange={(e) => {
+                        const val = e.target.value.replace(/\D/g, '');
+                        if (val.length <= 3) {
+                          setFormAge(val);
+                        }
+                      }}
                       placeholder="e.g. 52"
-                      className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-800 outline-none focus:ring-2 focus:ring-indigo-500/10 focus:border-indigo-500 hover:border-slate-400 transition-all"
+                      className={`w-full px-4 py-3 bg-white border rounded-xl text-xs font-bold text-slate-800 outline-none focus:ring-2 focus:border-indigo-500/50 hover:border-slate-400 transition-all ${
+                        showValidationErrors && isAgeInvalid
+                          ? 'border-rose-500 ring-2 ring-rose-500/10 shadow-[0_0_8px_rgba(244,63,94,0.15)]' 
+                          : 'border-slate-300 focus:ring-indigo-500/10'
+                      }`}
                     />
+                    {showValidationErrors && isAgeInvalid && (
+                      <p className="text-[9px] font-black text-red-500 uppercase tracking-wider mt-1 animate-pulse">
+                        ⚠️ {!String(formAge).trim() ? 'Patient Age is required' : 'Age must be between 1 and 120 years'}
+                      </p>
+                    )}
                   </div>
                   <div className="space-y-2">
-                    <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Gender</label>
+                    <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Gender *</label>
                     <select
+                      required
                       value={formGender}
                       onChange={(e) => setFormGender(e.target.value)}
-                      className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-800 outline-none focus:ring-2 focus:ring-indigo-500/10 focus:border-indigo-500 hover:border-slate-400 transition-all cursor-pointer"
+                      className={`w-full px-4 py-3 bg-white border rounded-xl text-xs font-bold outline-none focus:ring-2 focus:border-indigo-500/50 hover:border-slate-400 transition-all cursor-pointer ${
+                        !formGender ? 'text-slate-400' : 'text-slate-800'
+                      } ${
+                        genderMismatchWarning
+                          ? 'border-amber-500 ring-2 ring-amber-500/20 bg-amber-50/40'
+                          : showValidationErrors && isGenderInvalid
+                            ? 'border-rose-500 ring-2 ring-rose-500/10 shadow-[0_0_8px_rgba(244,63,94,0.15)]'
+                            : 'border-slate-300 focus:ring-indigo-500/10'
+                      }`}
                     >
+                      <option value="" className="bg-white text-slate-400">-- Select Gender --</option>
                       <option value="Male" className="bg-white text-slate-800">Male</option>
                       <option value="Female" className="bg-white text-slate-800">Female</option>
                       <option value="Other" className="bg-white text-slate-800">Other</option>
                     </select>
+                    {showValidationErrors && isGenderInvalid && (
+                      <p className="text-[9px] font-black text-red-500 uppercase tracking-wider mt-1 animate-pulse">
+                        ⚠️ Please select Male / Female / Other
+                      </p>
+                    )}
+                    {genderMismatchWarning && (
+                      <p className="text-[9.5px] font-black text-amber-700 bg-amber-50 border border-amber-300 rounded-lg px-2.5 py-1.5 mt-1 leading-snug">
+                        ⚠️ {genderMismatchWarning}
+                      </p>
+                    )}
                   </div>
                   <div className="space-y-2">
                     <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Referring Physician / Consultant</label>
@@ -3462,7 +3566,7 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
                           setFormDate(record.date);
                           setFormTime(record.time || '');
                           setFormAge(record.age || '');
-                          setFormGender(record.gender || 'Male');
+                          setFormGender(record.gender || '');
                           setFormDob(record.dob || '');
                           setFormReferringPhysician(record.referringPhysician || '');
                           setFormIndications(record.indications || '');
@@ -3542,7 +3646,7 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
                                 setFormDate(record.date);
                                 setFormTime(record.time || '');
                                 setFormAge(record.age || '');
-                                setFormGender(record.gender || 'Male');
+                                setFormGender(record.gender || '');
                                 setFormDob(record.dob || '');
                                 setFormReferringPhysician(record.referringPhysician || '');
                                 setWhatsappFromFullString(record.whatsappNumber || '');
@@ -3575,17 +3679,6 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                               </svg>
                             </button>
-                            {isAdmin && (
-                              <button 
-                                onClick={() => { setIdToDelete(record.id); setIsConfirmOpen(true); }} 
-                                className="p-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-600 hover:text-rose-800 border border-rose-200 hover:border-rose-300 transition-all cursor-pointer shadow-2xs"
-                                title="Delete Report"
-                              >
-                                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-                                  <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                </svg>
-                              </button>
-                            )}
                           </div>
                         </td>
                       </motion.tr>
@@ -3721,7 +3814,7 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
                     // Outpatient / Skip prefill
                     setFormRegNo('');
                     setFormName('');
-                    setFormGender('Male');
+                    setFormGender('');
                     setFormDoctor('');
                     setProcedureSearch('');
                     setFormProcedure('');
@@ -3850,6 +3943,7 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
                     onChange={(e) => setAdmGender(e.target.value)}
                     className="w-full px-3 py-2 border border-slate-200 rounded-lg text-[10px] font-bold outline-none focus:ring-1 focus:ring-red-200 bg-white"
                   >
+                    <option value="">Select Gender</option>
                     <option value="Male">Male</option>
                     <option value="Female">Female</option>
                     <option value="Other">Other</option>
@@ -4472,7 +4566,7 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
                             </button>
                           )}
                           {isAdmin && (
-                            <button onClick={(e) => { e.stopPropagation(); setIdToDelete(record.id); setIsConfirmOpen(true); }} className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-all" title="Delete Entry">
+                            <button onClick={(e) => { e.stopPropagation(); haptic.tap(); setIdToDelete(record.id); setIsConfirmOpen(true); }} className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-all" title="Delete Entry">
                               <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
                             </button>
                           )}
@@ -4609,15 +4703,15 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
                   }
                 }} 
                 className={`w-full px-3 py-2 border rounded-lg text-[10px] font-bold outline-none focus:ring-1 focus:ring-red-200 bg-white ${
-                  showValidationErrors && !formRegNo.trim()
+                  showValidationErrors && isRegNoInvalid
                     ? 'border-red-500 ring-1 ring-red-200 bg-red-50/20' 
                     : 'border-slate-300 hover:border-slate-400'
                 }`}
                 placeholder="Enter MRN/Reg No (Max 8 digits)" 
               />
-              {showValidationErrors && !formRegNo.trim() && (
+              {showValidationErrors && isRegNoInvalid && (
                 <p className="text-[8px] font-black text-red-500 uppercase tracking-wider mt-0.5 animate-pulse">
-                  ⚠️ Required
+                  ⚠️ {!formRegNo.trim() ? 'Required' : 'Min 2 digits'}
                 </p>
               )}
             </div>
@@ -4632,33 +4726,78 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
                 value={formName} 
                 onChange={(e) => setFormName(e.target.value.toUpperCase())} 
                 className={`w-full px-3 py-2 border rounded-lg text-[10px] font-bold outline-none focus:ring-1 focus:ring-red-200 bg-white ${
-                  showValidationErrors && !formName.trim()
+                  showValidationErrors && isNameInvalid
                     ? 'border-red-500 ring-1 ring-red-200 bg-red-50/20' 
                     : 'border-slate-300 hover:border-slate-400'
                 }`}
                 placeholder="e.g. JOHN DOE" 
               />
-              {showValidationErrors && !formName.trim() && (
+              {showValidationErrors && isNameInvalid && (
                 <p className="text-[8px] font-black text-red-500 uppercase tracking-wider mt-0.5 animate-pulse">
-                  ⚠️ Required
+                  ⚠️ {!formName.trim() ? 'Required' : 'Valid name required'}
                 </p>
               )}
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div className="space-y-1">
-                <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Age</label>
-                <input type="text" value={formAge} onChange={(e) => setFormAge(e.target.value)} className="w-full px-3 py-2 border border-slate-300 hover:border-slate-400 rounded-lg text-[10px] font-bold outline-none focus:ring-1 focus:ring-red-200 bg-white" placeholder="e.g. 45" />
+                <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Age *</label>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  required
+                  value={formAge}
+                  onChange={(e) => {
+                    const val = e.target.value.replace(/\D/g, '');
+                    if (val.length <= 3) {
+                      setFormAge(val);
+                    }
+                  }}
+                  className={`w-full px-3 py-2 border rounded-lg text-[10px] font-bold outline-none focus:ring-1 focus:ring-red-200 bg-white ${
+                    showValidationErrors && isAgeInvalid
+                      ? 'border-red-500 ring-1 ring-red-200 bg-red-50/20'
+                      : 'border-slate-300 hover:border-slate-400'
+                  }`}
+                  placeholder="e.g. 45"
+                />
+                {showValidationErrors && isAgeInvalid && (
+                  <p className="text-[8px] font-black text-red-500 uppercase tracking-wider mt-0.5 animate-pulse">
+                    ⚠️ 1-120 yrs
+                  </p>
+                )}
               </div>
               <div className="space-y-1">
-                <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Gender</label>
-                <select value={formGender} onChange={(e) => setFormGender(e.target.value)} className="w-full px-3 py-2 border border-slate-300 hover:border-slate-400 rounded-lg text-[10px] font-bold outline-none focus:ring-1 focus:ring-red-200 bg-white">
+                <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Gender *</label>
+                <select
+                  required
+                  value={formGender}
+                  onChange={(e) => setFormGender(e.target.value)}
+                  className={`w-full px-3 py-2 border rounded-lg text-[10px] font-bold outline-none focus:ring-1 focus:ring-red-200 bg-white ${
+                    genderMismatchWarning
+                      ? 'border-amber-500 ring-1 ring-amber-200 bg-amber-50/40'
+                      : showValidationErrors && isGenderInvalid
+                        ? 'border-red-500 ring-1 ring-red-200 bg-red-50/20'
+                        : 'border-slate-300 hover:border-slate-400'
+                  }`}
+                >
+                  <option value="">Select</option>
                   <option value="Male">Male</option>
                   <option value="Female">Female</option>
                   <option value="Other">Other</option>
                 </select>
+                {showValidationErrors && isGenderInvalid && (
+                  <p className="text-[8px] font-black text-red-500 uppercase tracking-wider mt-0.5 animate-pulse">
+                    ⚠️ Required
+                  </p>
+                )}
               </div>
             </div>
           </div>
+          {genderMismatchWarning && (
+            <p className="text-[9px] font-black text-amber-700 bg-amber-50 border border-amber-300 rounded-lg px-2.5 py-1.5 leading-snug">
+              ⚠️ {genderMismatchWarning}
+            </p>
+          )}
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1">
@@ -4793,11 +4932,11 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
             </button>
             <button
               type="submit"
-              disabled={isSaving || !isFormValid}
+              disabled={isSaving}
               className={`px-5 py-2 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all shadow-md flex items-center space-x-1 ${
                 isFormValid && !isSaving 
                   ? 'bg-red-600 hover:bg-red-700 text-white cursor-pointer active:scale-95' 
-                  : 'bg-slate-200 text-slate-400 border border-slate-300 cursor-not-allowed opacity-60'
+                  : 'bg-slate-200 text-slate-400 border border-slate-300 cursor-pointer opacity-75 hover:opacity-100'
               }`}
               title={
                 !formDate 
@@ -4878,7 +5017,7 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
                     // Outpatient / Skip prefill
                     setFormRegNo('');
                     setFormName('');
-                    setFormGender('Male');
+                    setFormGender('');
                     setFormDoctor('');
                     setProcedureSearch('');
                     setFormProcedure('');
@@ -5008,6 +5147,7 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
                     onChange={(e) => setAdmGender(e.target.value)}
                     className="w-full px-3 py-2 border border-slate-200 rounded-lg text-[10px] font-bold outline-none focus:ring-1 focus:ring-red-200 bg-white"
                   >
+                    <option value="">Select Gender</option>
                     <option value="Male">Male</option>
                     <option value="Female">Female</option>
                     <option value="Other">Other</option>

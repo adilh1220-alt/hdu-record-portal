@@ -57,6 +57,7 @@ import {
   Clock
 } from 'lucide-react';
 import { trayStorageService } from '../services/trayStorageService';
+import { haptic } from '../services/hapticService';
 
 export interface SessionCapture {
   id: string;
@@ -152,7 +153,8 @@ export const CameraView: React.FC<CameraViewProps> = ({
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [isMirrored, setIsMirrored] = useState<boolean>(false);
   const [flashEffect, setFlashEffect] = useState<boolean>(false);
-  const [capturedFeedback, setCapturedFeedback] = useState<string | null>(null);
+  const [capturedFeedback, setCapturedFeedback] = useState<{ text: string; variant: 'success' | 'warning' | 'info' } | null>(null);
+  const feedbackTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [quickLabel, setQuickLabel] = useState<string>('');
   const [autoAnnotate, setAutoAnnotate] = useState<boolean>(false);
   const [autoDownloadToPC, setAutoDownloadToPC] = useState<boolean>(() => {
@@ -264,8 +266,24 @@ export const CameraView: React.FC<CameraViewProps> = ({
       }
     }
     loadPersistedTrayMedia();
-    return () => { isMounted = false; };
+    return () => {
+      isMounted = false;
+      if (feedbackTimeoutRef.current) {
+        clearTimeout(feedbackTimeoutRef.current);
+      }
+    };
   }, []);
+
+  const showFeedback = (text: string, duration: number = 1800, variant: 'success' | 'warning' | 'info' = 'success') => {
+    if (feedbackTimeoutRef.current) {
+      clearTimeout(feedbackTimeoutRef.current);
+    }
+    setCapturedFeedback({ text, variant });
+    feedbackTimeoutRef.current = setTimeout(() => {
+      setCapturedFeedback(null);
+      feedbackTimeoutRef.current = null;
+    }, duration);
+  };
 
   const handleVisionFitChange = (fit: 'fit' | 'fill' | 'scope') => {
     setVisionFit(fit);
@@ -357,8 +375,7 @@ export const CameraView: React.FC<CameraViewProps> = ({
             isAddedToReport: false,
             patientRegNo
           });
-          setCapturedFeedback(`Imported: ${file.name} to Tray below`);
-          setTimeout(() => setCapturedFeedback(null), 3000);
+          showFeedback(`Imported: ${file.name} to Tray`, 2200, 'success');
         }
       };
       reader.readAsDataURL(file);
@@ -414,15 +431,20 @@ export const CameraView: React.FC<CameraViewProps> = ({
       const allDevices = await navigator.mediaDevices.enumerateDevices();
       const videoInputs = allDevices.filter(device => device.kind === 'videoinput');
       setDevices(videoInputs);
-      if (videoInputs.length > 0 && !selectedDeviceId) {
-        const preferred = videoInputs.find(d => 
-          d.label.toLowerCase().includes('capture') || 
-          d.label.toLowerCase().includes('usb') || 
-          d.label.toLowerCase().includes('hdmi') ||
-          d.label.toLowerCase().includes('fhd') ||
-          d.label.toLowerCase().includes('cam')
-        );
-        setSelectedDeviceId(preferred ? preferred.deviceId : videoInputs[0].deviceId);
+      if (videoInputs.length > 0) {
+        const stillExists = selectedDeviceId && videoInputs.some(d => d.deviceId === selectedDeviceId);
+        if (!stillExists) {
+          const preferred = videoInputs.find(d => 
+            d.label.toLowerCase().includes('capture') || 
+            d.label.toLowerCase().includes('usb') || 
+            d.label.toLowerCase().includes('hdmi') ||
+            d.label.toLowerCase().includes('fhd') ||
+            d.label.toLowerCase().includes('cam')
+          );
+          setSelectedDeviceId(preferred ? preferred.deviceId : videoInputs[0].deviceId);
+        }
+      } else {
+        setSelectedDeviceId('');
       }
     } catch (err) {
       console.warn("Could not enumerate devices:", err);
@@ -433,16 +455,25 @@ export const CameraView: React.FC<CameraViewProps> = ({
   const startCamera = async (deviceId?: string) => {
     setCameraError(null);
     stopCamera();
+
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setCameraError("Camera API is not supported in this browser or context (requires HTTPS).");
+      return;
+    }
+
     setIsConnecting(true);
 
     try {
       let newStream: MediaStream | null = null;
+      const effectiveDeviceId = deviceId && (devices.length === 0 || devices.some(d => d.deviceId === deviceId))
+        ? deviceId
+        : undefined;
 
       // Attempt 1: Standard / preferred device constraints
       try {
         const primaryConstraints: MediaStreamConstraints = {
-          video: deviceId 
-            ? { deviceId: { exact: deviceId }, width: { ideal: 1280 }, height: { ideal: 720 } } 
+          video: effectiveDeviceId 
+            ? { deviceId: { exact: effectiveDeviceId }, width: { ideal: 1280 }, height: { ideal: 720 } } 
             : { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } },
           audio: false
         };
@@ -450,11 +481,20 @@ export const CameraView: React.FC<CameraViewProps> = ({
       } catch (firstErr: any) {
         console.warn("Primary getUserMedia attempt failed, falling back to SD constraints:", firstErr);
         // Attempt 2: Relaxed fallback constraints (crucial for USB composite/EasyCap dongles)
-        const fallbackConstraints: MediaStreamConstraints = {
-          video: deviceId ? { deviceId: { ideal: deviceId } } : true,
-          audio: false
-        };
-        newStream = await navigator.mediaDevices.getUserMedia(fallbackConstraints);
+        try {
+          const fallbackConstraints: MediaStreamConstraints = {
+            video: effectiveDeviceId ? { deviceId: { ideal: effectiveDeviceId } } : true,
+            audio: false
+          };
+          newStream = await navigator.mediaDevices.getUserMedia(fallbackConstraints);
+        } catch (secondErr: any) {
+          // Attempt 3: If specific deviceId failed, try any available default camera
+          if (effectiveDeviceId) {
+            newStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+          } else {
+            throw secondErr;
+          }
+        }
       }
 
       setStream(newStream);
@@ -467,22 +507,35 @@ export const CameraView: React.FC<CameraViewProps> = ({
 
       await refreshDevices();
     } catch (err: any) {
-      console.error("Camera access error:", err);
       setIsStreaming(false);
 
-      const isDeviceInUse = err.name === 'NotReadableError' || 
-                            err.name === 'TrackStartError' || 
-                            String(err?.message || '').toLowerCase().includes('in use') ||
-                            String(err?.message || '').toLowerCase().includes('could not start');
+      const errName = err?.name || '';
+      const errMsg = String(err?.message || '').toLowerCase();
+      const isDeviceInUse = errName === 'NotReadableError' || 
+                            errName === 'TrackStartError' || 
+                            errMsg.includes('in use') ||
+                            errMsg.includes('could not start');
+      const isNotFound = errName === 'NotFoundError' || 
+                         errName === 'DevicesNotFoundError' || 
+                         errName === 'OverconstrainedError' ||
+                         errMsg.includes('not found');
+      const isPermissionDenied = errName === 'NotAllowedError' || errName === 'PermissionDeniedError';
 
-      if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
+      if (isNotFound || isPermissionDenied || isDeviceInUse) {
+        console.warn("Camera unavailable:", err?.message || errName);
+      } else {
+        console.error("Unexpected camera error:", err);
+      }
+
+      if (isPermissionDenied) {
         setCameraError("Camera permission denied. Please allow browser camera access.");
-      } else if (err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError') {
+      } else if (isNotFound) {
         setCameraError("No video capture device or camera detected. Please check USB cable connection.");
+        refreshDevices();
       } else if (isDeviceInUse) {
         setCameraError("Capture device is in use by another application (e.g. honestech TVR 2.5 or OBS).");
       } else {
-        setCameraError(`Camera error: ${err.message || String(err)}`);
+        setCameraError(`Camera error: ${err?.message || String(err)}`);
       }
     } finally {
       setIsConnecting(false);
@@ -562,8 +615,7 @@ export const CameraView: React.FC<CameraViewProps> = ({
   const downloadSnapshot = (base64Data: string, title?: string) => {
     const filename = getSnapshotFilename(title);
     triggerLocalFileDownload(base64Data, filename);
-    setCapturedFeedback(`Saved to PC: ${filename}`);
-    setTimeout(() => setCapturedFeedback(null), 2500);
+    showFeedback(`Saved to PC: ${filename}`, 2200, 'success');
   };
 
   // Direct Live Frame Download to PC
@@ -605,15 +657,13 @@ export const CameraView: React.FC<CameraViewProps> = ({
         triggerLocalFileDownload(cap.base64, getSnapshotFilename(`${cap.title}_${idx + 1}`));
       }, idx * 250);
     });
-    setCapturedFeedback(`Downloaded ${sessionCaptures.length} snapshots to PC`);
-    setTimeout(() => setCapturedFeedback(null), 3000);
+    showFeedback(`Downloaded ${sessionCaptures.length} snapshots to PC`, 2500, 'success');
   };
 
   // Add to Report handler
   const handleAddToReport = (cap: SessionCapture) => {
     if (currentImageCount >= 4) {
-      setCapturedFeedback("Report already has max 4 images. Remove one from report to attach more.");
-      setTimeout(() => setCapturedFeedback(null), 3000);
+      showFeedback("Report already has max 4 images", 2500, 'warning');
       return;
     }
 
@@ -621,16 +671,15 @@ export const CameraView: React.FC<CameraViewProps> = ({
 
     setSessionCaptures(prev => prev.map(item => item.id === cap.id ? { ...item, isAddedToReport: true } : item));
     trayStorageService.updateCapture(cap.id, { isAddedToReport: true });
-    setCapturedFeedback(`Attached to Report: ${cap.title}`);
-    setTimeout(() => setCapturedFeedback(null), 2500);
+    showFeedback(`Attached: ${cap.title}`, 1800, 'success');
   };
 
   // Remove individual snapshot from the video captures tray (TVR style removal)
   const handleRemoveFromTray = (captureId: string) => {
+    haptic.delete();
     setSessionCaptures(prev => prev.filter(c => c.id !== captureId));
     trayStorageService.removeCapture(captureId);
-    setCapturedFeedback("Snapshot removed from video tray");
-    setTimeout(() => setCapturedFeedback(null), 2000);
+    showFeedback("Snapshot removed from tray", 1600, 'info');
   };
 
   // Clear all snapshots from the tray with safe inline confirmation (no window.confirm blocked by iframes)
@@ -653,8 +702,7 @@ export const CameraView: React.FC<CameraViewProps> = ({
     setConfirmClearTray(false);
     trayStorageService.clearAllCaptures();
     trayStorageService.clearAllVideos();
-    setCapturedFeedback(`Cleared all ${count} snapshots from tray`);
-    setTimeout(() => setCapturedFeedback(null), 2500);
+    showFeedback(`Cleared all ${count} snapshots from tray`, 2000, 'info');
   };
 
   // Capture Frame handler (TVR pattern: saves to tray first, user chooses which to add to report)
@@ -697,12 +745,13 @@ export const CameraView: React.FC<CameraViewProps> = ({
     if (openMarkup || autoAnnotate) {
       openAnnotator(base64, titleToUse, captureId);
     } else {
-      setCapturedFeedback(
+      showFeedback(
         autoDownloadToPC 
-          ? `Saved to PC & Tray: ${titleToUse}` 
-          : `Snapshot #${sessionCaptures.length + 1} added to Tray! Click '+ Add to Report' to attach.`
+          ? `Saved #${sessionCaptures.length + 1} to PC & Tray` 
+          : `Snap #${sessionCaptures.length + 1} saved to Tray`,
+        1600,
+        'success'
       );
-      setTimeout(() => setCapturedFeedback(null), 2500);
     }
   };
 
@@ -827,8 +876,7 @@ export const CameraView: React.FC<CameraViewProps> = ({
 
   const startRecording = () => {
     if (!stream || !isStreaming) {
-      setCapturedFeedback("Please start the live camera stream first!");
-      setTimeout(() => setCapturedFeedback(null), 2500);
+      showFeedback("Start the live camera stream first", 2200, 'warning');
       return;
     }
 
@@ -882,8 +930,7 @@ export const CameraView: React.FC<CameraViewProps> = ({
           title: newVideoRecord.title
         });
         setActiveVideoModal(newVideoRecord);
-        setCapturedFeedback(`Video recorded (${formatDuration(recordingDuration)})! Ready to WhatsApp or download.`);
-        setTimeout(() => setCapturedFeedback(null), 3500);
+        showFeedback(`Video recorded (${formatDuration(recordingDuration)})`, 2600, 'success');
         setIsRecording(false);
         setIsRecordingPaused(false);
         setRecordingDuration(0);
@@ -906,12 +953,10 @@ export const CameraView: React.FC<CameraViewProps> = ({
         });
       }, 1000);
 
-      setCapturedFeedback("Recording Clinical Clip... Click STOP when finished");
-      setTimeout(() => setCapturedFeedback(null), 2500);
+      showFeedback("Recording started — Click STOP when finished", 2200, 'info');
     } catch (err: any) {
       console.error("Failed to start MediaRecorder:", err);
-      setCapturedFeedback(`Could not record: ${err.message || 'MediaRecorder unsupported in browser'}`);
-      setTimeout(() => setCapturedFeedback(null), 3500);
+      showFeedback(`Could not record: ${err.message || 'MediaRecorder unsupported'}`, 3000, 'warning');
     }
   };
 
@@ -938,16 +983,14 @@ export const CameraView: React.FC<CameraViewProps> = ({
         clearInterval(recordingTimerRef.current);
         recordingTimerRef.current = null;
       }
-      setCapturedFeedback("Recording Paused");
-      setTimeout(() => setCapturedFeedback(null), 1500);
+      showFeedback("Recording Paused", 1400, 'info');
     } else if (mediaRecorderRef.current.state === 'paused') {
       mediaRecorderRef.current.resume();
       setIsRecordingPaused(false);
       recordingTimerRef.current = setInterval(() => {
         setRecordingDuration(prev => prev + 1);
       }, 1000);
-      setCapturedFeedback("Recording Resumed");
-      setTimeout(() => setCapturedFeedback(null), 1500);
+      showFeedback("Recording Resumed", 1400, 'info');
     }
   };
 
@@ -966,8 +1009,7 @@ export const CameraView: React.FC<CameraViewProps> = ({
             title: shareTitle,
             text: shareText
           });
-          setCapturedFeedback("Video shared successfully!");
-          setTimeout(() => setCapturedFeedback(null), 3000);
+          showFeedback("Video shared successfully", 2500, 'success');
           return;
         }
       } catch (err: any) {
@@ -991,11 +1033,11 @@ export const CameraView: React.FC<CameraViewProps> = ({
     a.click();
     document.body.removeChild(a);
 
-    setCapturedFeedback("Video saved to Downloads & WhatsApp opened!");
-    setTimeout(() => setCapturedFeedback(null), 3500);
+    showFeedback("Video downloaded & WhatsApp opened", 2800, 'success');
   };
 
   const handleDeleteVideo = (videoId: string) => {
+    haptic.delete();
     const vid = recordedVideos.find(v => v.id === videoId);
     if (vid?.url) {
       try { URL.revokeObjectURL(vid.url); } catch (e) {}
@@ -1005,8 +1047,7 @@ export const CameraView: React.FC<CameraViewProps> = ({
     if (activeVideoModal?.id === videoId) {
       setActiveVideoModal(null);
     }
-    setCapturedFeedback("Video clip removed");
-    setTimeout(() => setCapturedFeedback(null), 2000);
+    showFeedback("Video clip removed", 1600, 'info');
   };
 
   // Cleanup active video recording timers on unmount
@@ -1133,7 +1174,14 @@ export const CameraView: React.FC<CameraViewProps> = ({
 
   useEffect(() => {
     refreshDevices();
+    const mediaDevices = typeof navigator !== 'undefined' ? navigator.mediaDevices : undefined;
+    if (mediaDevices?.addEventListener) {
+      mediaDevices.addEventListener('devicechange', refreshDevices);
+    }
     return () => {
+      if (mediaDevices?.removeEventListener) {
+        mediaDevices.removeEventListener('devicechange', refreshDevices);
+      }
       stopCamera();
     };
   }, []);
@@ -1544,17 +1592,14 @@ export const CameraView: React.FC<CameraViewProps> = ({
 
     if (addToReport) {
       if (currentImageCount >= 4) {
-        setCapturedFeedback("Report already has max 4 images. Saved to Tray below.");
-        setTimeout(() => setCapturedFeedback(null), 3000);
+        showFeedback("Report has max 4 images — saved to Tray", 2500, 'warning');
       } else {
         onCapture(finalBase64, titleToUse);
         setSessionCaptures(prev => prev.map(c => c.id === targetId ? { ...c, isAddedToReport: true } : c));
-        setCapturedFeedback(`Attached Annotated: ${titleToUse}`);
-        setTimeout(() => setCapturedFeedback(null), 2500);
+        showFeedback(`Attached Annotated: ${titleToUse}`, 2000, 'success');
       }
     } else {
-      setCapturedFeedback(`Saved Annotated to Tray: ${titleToUse}`);
-      setTimeout(() => setCapturedFeedback(null), 2500);
+      showFeedback(`Annotated saved to Tray`, 1800, 'success');
     }
 
     setEditingImage(null);
@@ -2002,11 +2047,40 @@ export const CameraView: React.FC<CameraViewProps> = ({
           <div className="absolute inset-0 bg-white/80 pointer-events-none z-30 animate-out fade-out duration-200" />
         )}
 
-        {/* Toast Badge Overlay on Capture */}
+        {/* Top-Right Non-Blocking Toast Notification */}
         {capturedFeedback && (
-          <div className="absolute top-4 bg-emerald-600/90 text-white border border-emerald-400 px-3 py-1.5 rounded-full text-xs font-black uppercase tracking-wider flex items-center gap-2 shadow-2xl z-30 animate-in slide-in-from-top duration-200 backdrop-blur-md">
-            <Check className="w-4 h-4 text-emerald-200" />
-            {capturedFeedback}
+          <div
+            role="status"
+            aria-live="polite"
+            className={`${
+              isFullscreen
+                ? `absolute ${isRecording ? 'top-14' : 'top-3'} right-3 z-50`
+                : 'fixed top-4 right-4 z-[9999]'
+            } pointer-events-none max-w-xs sm:max-w-sm bg-slate-900/95 backdrop-blur-md border ${
+              capturedFeedback.variant === 'warning'
+                ? 'border-amber-500/60'
+                : capturedFeedback.variant === 'info'
+                  ? 'border-indigo-500/60'
+                  : 'border-emerald-500/60'
+            } text-slate-100 pl-3 pr-3.5 py-2 rounded-xl shadow-[0_10px_28px_rgba(0,0,0,0.45)] flex items-center gap-2.5 animate-in fade-in slide-in-from-right-4 duration-200 overflow-hidden`}
+          >
+            <div
+              className={`w-1 self-stretch rounded-full shrink-0 ${
+                capturedFeedback.variant === 'warning'
+                  ? 'bg-amber-400'
+                  : capturedFeedback.variant === 'info'
+                    ? 'bg-indigo-400'
+                    : 'bg-emerald-400'
+              }`}
+            />
+            {capturedFeedback.variant === 'warning' ? (
+              <AlertCircle className="w-4 h-4 text-amber-400 shrink-0" />
+            ) : (
+              <Check className="w-4 h-4 text-emerald-400 shrink-0" />
+            )}
+            <span className="text-[11px] font-bold tracking-wide text-slate-100 leading-tight">
+              {capturedFeedback.text}
+            </span>
           </div>
         )}
 

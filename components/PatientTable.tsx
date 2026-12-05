@@ -15,6 +15,7 @@ import { useConfirm } from '../contexts/ConfirmContext';
 import { useToast } from '../contexts/ToastContext';
 import { useLoading } from '../contexts/LoadingContext';
 import { activityService } from '../services/activityService';
+import { haptic } from '../services/hapticService';
 import { CONSULTANTS, CATEGORIES, LOCATIONS, CODE_STATUSES, TRIAGE_PRIORITIES, TRIAGE_COLORS, TRANSFER_DISCHARGE_STATUSES, TRANSFER_DISCHARGE_COLORS, SHIFT_TO_OPTIONS, SHIFT_TO_COLORS, CLINICAL_UNITS, UNIT_DETAILS } from '../constants';
 import Modal from './Modal';
 import ConfirmModal from './ConfirmModal';
@@ -289,12 +290,14 @@ const AdmissionForm = React.memo(({ editingPatient, autoSerialNo, onSave, onArch
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!isFormValid || isSaving) {
+      haptic.warning();
       setTouched({
         name: true, regNo: true, gender: true, category: true, location: true,
         codeStatus: true, consultant: true, admissionDate: true, dischargeDate: true
       });
       return;
     }
+    haptic.save();
 
     let status = PatientStatus.ACTIVE;
     const isUndischargeStatus = formTransferStatus === 'Undischarge' || formTransferStatus === 'Undischarged';
@@ -667,17 +670,21 @@ const TransferModal: React.FC<TransferModalProps> = ({ isOpen, onClose, patient,
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!destUnit) {
+      haptic.warning();
       setError('Destination Unit is required');
       return;
     }
     if (!destLocation.trim()) {
+      haptic.warning();
       setError('Destination Location is required');
       return;
     }
     if (!reason.trim()) {
+      haptic.warning();
       setError('Transfer reason is required');
       return;
     }
+    haptic.save();
     onTransfer(destUnit, destLocation.trim(), reason.trim());
   };
 
@@ -2430,7 +2437,7 @@ const PatientTable: React.FC = () => {
                                     </svg>
                                 </button>
                                 {isAdmin && (
-                                    <button onClick={(e) => { e.stopPropagation(); setIdToDelete(p.id); setIsConfirmOpen(true); }} className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-all active:scale-95" title="Purge Record">
+                                    <button onClick={(e) => { e.stopPropagation(); haptic.tap(); setIdToDelete(p.id); setIsConfirmOpen(true); }} className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-all active:scale-95" title="Purge Record">
                                         <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
                                     </button>
                                 )}
