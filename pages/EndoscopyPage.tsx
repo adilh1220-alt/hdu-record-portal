@@ -2249,25 +2249,25 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
     
     return (
       <>
-        <div className="bg-[#f1f5f9] min-h-screen text-slate-800 p-4 sm:p-6 flex flex-col space-y-5 sm:space-y-6 select-none rounded-2xl border border-slate-300 shadow-2xl relative overflow-hidden">
+        <div className="bg-[#f1f5f9] min-h-screen text-slate-800 p-2.5 sm:p-5 flex flex-col space-y-4 sm:space-y-5 select-none rounded-2xl border border-slate-300 shadow-2xl relative overflow-hidden">
           {/* Subtle Ambient Decorative Glows with very low opacity */}
           <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-gradient-to-br from-indigo-500/5 to-purple-500/0 rounded-full blur-3xl pointer-events-none" />
           <div className="absolute bottom-0 left-0 w-[300px] h-[300px] bg-gradient-to-tr from-teal-500/5 to-emerald-500/0 rounded-full blur-3xl pointer-events-none" />
 
           {/* Workspace Top Header Bar */}
-          <div className="flex flex-col md:flex-row md:items-center justify-between border-b border-slate-300 pb-4 gap-4 relative z-10 min-w-0">
-            <div className="flex items-center justify-between md:justify-start gap-3 w-full md:w-auto min-w-0">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between border-b border-slate-300 pb-3.5 gap-3 relative z-10 min-w-0">
+            <div className="flex items-center justify-between lg:justify-start gap-3 w-full lg:w-auto min-w-0">
               {/* LEFT: Headings & Icon */}
-              <div className="flex items-center space-x-2.5 sm:space-x-3 min-w-0">
-                <div className="p-2 sm:p-2.5 bg-gradient-to-br from-red-600 via-rose-600 to-pink-600 text-white rounded-xl shadow-md shadow-red-500/20 ring-2 ring-red-100 flex items-center justify-center shrink-0">
-                  <GastroScopeIcon className="w-5 h-5 text-white" glow />
+              <div className="flex items-center space-x-2.5 min-w-0">
+                <div className="p-2 bg-gradient-to-br from-red-600 via-rose-600 to-pink-600 text-white rounded-xl shadow-md shadow-red-500/20 ring-2 ring-red-100 flex items-center justify-center shrink-0">
+                  <GastroScopeIcon className="w-4.5 h-4.5 text-white" glow />
                 </div>
                 <div className="min-w-0">
-                  <h2 className="text-xs sm:text-sm font-black tracking-tight text-slate-900 flex items-center space-x-1.5 sm:space-x-2">
+                  <h2 className="text-xs sm:text-sm font-black tracking-tight text-slate-900 flex items-center space-x-1.5">
                     <span className="truncate">Endoscopy Report Studio</span>
                     <span className="w-2 h-2 rounded-full bg-red-600 animate-pulse shrink-0" />
                   </h2>
-                  <p className="text-[9px] sm:text-[10px] text-slate-500 font-bold uppercase tracking-wider truncate">
+                  <p className="text-[9px] text-slate-500 font-bold uppercase tracking-wider truncate">
                     Clinical Procedure Reports
                   </p>
                 </div>
@@ -2292,20 +2292,20 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
                     }
                   }
                 }}
-                className="flex items-center space-x-1.5 text-slate-600 hover:text-rose-600 transition-all bg-white hover:bg-rose-50 border border-slate-300 hover:border-rose-400 px-2.5 sm:px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider cursor-pointer active:scale-95 shadow-sm shrink-0"
+                className="flex items-center space-x-1 text-slate-600 hover:text-rose-600 transition-all bg-white hover:bg-rose-50 border border-slate-300 hover:border-rose-400 px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider cursor-pointer active:scale-95 shadow-2xs shrink-0"
                 title="Exit Workspace"
               >
-                <svg className="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                <svg className="w-3 h-3 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                 </svg>
                 <span className="whitespace-nowrap">Exit</span>
               </button>
             </div>
 
-            <div className="flex flex-wrap items-center justify-start md:justify-end gap-2 sm:gap-3 w-full md:w-auto min-w-0">
+            <div className="flex flex-wrap items-center justify-start lg:justify-end gap-1.5 sm:gap-2 w-full lg:w-auto min-w-0">
               {/* Procedure Template Selection */}
-              <div className="flex items-center space-x-2 w-full sm:w-auto min-w-0">
-                <span className="hidden sm:inline text-[9px] font-bold text-slate-500 uppercase tracking-wider shrink-0">PREFILL TEMPLATE:</span>
+              <div className="flex items-center space-x-1.5 w-full sm:w-auto min-w-0">
+                <span className="hidden xl:inline text-[9px] font-bold text-slate-500 uppercase tracking-wider shrink-0">TEMPLATE:</span>
                 <select
                   value={activeTemplateId || ""}
                   onChange={(e) => {
@@ -2313,7 +2313,7 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
                       applyMasterTemplate(e.target.value);
                     }
                   }}
-                  className="w-full sm:w-auto max-w-full min-w-0 bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-[10px] font-bold uppercase tracking-wider rounded-lg px-2.5 sm:px-3 py-1.5 outline-none focus:ring-1 focus:ring-teal-500/40 cursor-pointer transition-all shadow-sm truncate"
+                  className="w-full sm:w-auto max-w-full min-w-0 bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-[10px] font-bold uppercase tracking-wider rounded-lg px-2.5 py-1 outline-none focus:ring-1 focus:ring-teal-500/40 cursor-pointer transition-all shadow-2xs truncate"
                 >
                   <option value="" disabled className="bg-white text-slate-800">-- SELECT PROCEDURE TEMPLATE --</option>
                   <optgroup label="Upper GI Endoscopy (EGD)" className="font-bold text-slate-900 bg-slate-100">
@@ -2345,44 +2345,15 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
               </div>
 
               {templateSuccessMsg && (
-                <div className="bg-emerald-50 border border-emerald-200 text-emerald-600 px-2.5 py-1.5 rounded-lg text-[9px] font-bold uppercase tracking-wider flex items-center space-x-1 animate-pulse shadow-sm">
+                <div className="bg-emerald-50 border border-emerald-200 text-emerald-600 px-2 py-1 rounded-lg text-[9px] font-bold uppercase tracking-wider flex items-center space-x-1 animate-pulse shadow-2xs">
                   <svg className="w-3 h-3 text-emerald-500" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                   </svg>
                   <span>Applied</span>
                 </div>
               )}
-
-              <div className="hidden lg:flex items-center space-x-2 px-2.5 py-1 bg-white rounded-full border border-slate-300 text-[9px] font-medium text-slate-500 shadow-sm">
-                <span className={`w-1.5 h-1.5 rounded-full ${isDraftSaving ? 'bg-amber-400 animate-pulse' : lastSavedTime ? 'bg-teal-500' : 'bg-teal-500/80'}`} />
-                <span className="tracking-wider uppercase">{isDraftSaving ? 'SAVING DRAFT...' : lastSavedTime ? `SAVED AT ${lastSavedTime}` : 'AUTO-SAVE ACTIVE'}</span>
-              </div>
               
-              <button
-                onClick={() => {
-                  if (!isSaving) {
-                    const hasContent = !!(
-                      formName || formRegNo || formDoctor || formProcedure || 
-                      formFindings || formEsophagusFindings || formStomachFindings || formAntrumFindings || 
-                      formDuodenumFindings || formDuodenum2ndPartFindings || formColonFindings || formDiagnosis || 
-                      formIndications || formRecommendations
-                    );
-                    if (hasContent) {
-                      setIsExitConfirmOpen(true);
-                    } else {
-                      setIsWorkspaceOpen(false);
-                      setEditingRecord(null);
-                      if (onExit) onExit();
-                    }
-                  }
-                }}
-                className="px-2.5 sm:px-3 py-1.5 text-rose-600 hover:text-rose-700 bg-white hover:bg-rose-50 border border-rose-300 hover:border-rose-400 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer flex items-center space-x-1.5 active:scale-95 shadow-sm whitespace-nowrap"
-              >
-                <svg className="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-                <span>Discard Changes</span>
-              </button>
+
 
               <button
                 type="button"
@@ -2400,10 +2371,10 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
                   }
                 }}
                 disabled={isSaving}
-                className="px-2.5 sm:px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider flex items-center space-x-1.5 transition-all bg-amber-50 hover:bg-amber-100 text-amber-700 hover:text-amber-800 border border-amber-300 hover:border-amber-400 cursor-pointer active:scale-95 shadow-sm whitespace-nowrap"
+                className="px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider flex items-center space-x-1 transition-all bg-amber-50 hover:bg-amber-100 text-amber-700 hover:text-amber-800 border border-amber-300 hover:border-amber-400 cursor-pointer active:scale-95 shadow-2xs whitespace-nowrap"
                 title="Reset Form"
               >
-                <svg className="w-3.5 h-3.5 text-amber-600 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                <svg className="w-3 h-3 text-amber-600 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
                 </svg>
                 <span>Reset</span>
@@ -2417,14 +2388,14 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
                     setIsPreviewOpen(true);
                   }
                 }}
-                className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider flex items-center space-x-1.5 transition-all cursor-pointer active:scale-95 whitespace-nowrap ${
+                className={`px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider flex items-center space-x-1 transition-all cursor-pointer active:scale-95 whitespace-nowrap ${
                   isFormValid 
-                    ? 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700 hover:text-indigo-800 border border-indigo-300 hover:border-indigo-400 shadow-sm' 
+                    ? 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700 hover:text-indigo-800 border border-indigo-300 hover:border-indigo-400 shadow-2xs' 
                     : 'bg-slate-50 text-slate-400 border border-slate-300 cursor-not-allowed opacity-60'
                 }`}
                 title="Preview Medical Print Report (Click to validate)"
               >
-                <svg className={`w-3.5 h-3.5 shrink-0 ${isFormValid ? 'text-indigo-600' : 'text-slate-400'}`} fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                <svg className={`w-3 h-3 shrink-0 ${isFormValid ? 'text-indigo-600' : 'text-slate-400'}`} fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
                   <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                 </svg>
@@ -2441,14 +2412,14 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
                   }
                 }}
                 disabled={isSaving}
-                className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider flex items-center space-x-1.5 transition-all whitespace-nowrap ${
+                className={`px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider flex items-center space-x-1 transition-all whitespace-nowrap ${
                   isFormValid && !isSaving
-                    ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 hover:text-emerald-800 border border-emerald-300 hover:border-emerald-400 shadow-sm animate-green-gentle-pulse cursor-pointer active:scale-95' 
+                    ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 hover:text-emerald-800 border border-emerald-300 hover:border-emerald-400 shadow-2xs animate-green-gentle-pulse cursor-pointer active:scale-95' 
                     : 'bg-slate-50 text-slate-400 border border-slate-300 cursor-pointer opacity-75 hover:opacity-100'
                 }`}
                 title={!formDate ? "Please select a Procedure Date" : isDateInFuture ? "Procedure Date cannot be in the future" : !isFormValid ? "Click to highlight missing patient details" : "Save Records"}
               >
-                <svg className={`w-3.5 h-3.5 shrink-0 ${isFormValid ? 'text-emerald-600' : 'text-slate-400'}`} fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                <svg className={`w-3 h-3 shrink-0 ${isFormValid ? 'text-emerald-600' : 'text-slate-400'}`} fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
                 </svg>
                 <span>{isSaving ? 'Saving...' : 'Save'}</span>
@@ -2464,17 +2435,17 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
                   }
                 }}
                 disabled={isSaving}
-                className={`px-3 sm:px-4 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider flex items-center space-x-1.5 transition-all whitespace-nowrap ${
+                className={`px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider flex items-center space-x-1 transition-all whitespace-nowrap ${
                   isFormValid && !isSaving 
                     ? 'bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-500 hover:to-indigo-600 text-white shadow-md shadow-indigo-600/15 hover:shadow-lg hover:shadow-indigo-600/20 border border-indigo-700/50 animate-gentle-pulse cursor-pointer active:scale-95' 
                     : 'bg-slate-100 text-slate-400 border border-slate-300 cursor-pointer opacity-75 hover:opacity-100'
                 }`}
                 title={!formDate ? "Please select a Procedure Date" : isDateInFuture ? "Procedure Date cannot be in the future" : !isFormValid ? "Click to highlight missing patient details" : "Save and Download"}
               >
-                <svg className={`w-3.5 h-3.5 shrink-0 ${isFormValid ? 'text-white' : 'text-slate-400'}`} fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                <svg className={`w-3 h-3 shrink-0 ${isFormValid ? 'text-white' : 'text-slate-400'}`} fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
                 </svg>
-                <span>{isSaving ? 'Saving...' : 'Save and Download'}</span>
+                <span>{isSaving ? 'Saving...' : 'Save & Download'}</span>
               </button>
             </div>
           </div>
