@@ -377,9 +377,7 @@ const Layout: React.FC<LayoutProps> = ({ children, activeTab, setActiveTab, onPr
         </div>
 
         {/* Firebase Sync status (shown below branding header) */}
-        <div className={`px-4 py-3 border-b border-slate-100 dark:border-slate-800/80 ${isSidebarOpen ? 'block' : 'hidden md:block'}`}>
-          <FirebaseSyncIndicator isCompact={!isSidebarOpen} />
-        </div>
+
 
         {/* Unit Selection Terminal */}
         <div className={`p-4 border-b border-slate-100 dark:border-slate-800 ${(!isSidebarOpen || !isAdmin) && 'hidden'}`}>

@@ -429,9 +429,9 @@ export const EndoscopyReportPreviewSheet: React.FC<EndoscopyReportPreviewSheetPr
                   DETAILED FINDINGS & OBSERVATIONS
                 </h4>
                 <div className={`transition-all ${isCompactView ? 'space-y-1.5' : 'space-y-3'}`}>
-                  {isBronchoscopy ? (
+                   {isBronchoscopy ? (
                     <>
-                      {(formVocalCordsFindings || formEsophagusFindings) && (
+                      {formVocalCordsFindings && (
                         <div className="leading-normal">
                           <span
                             className={`font-extrabold text-slate-950 block uppercase tracking-wide transition-all ${
@@ -445,11 +445,11 @@ export const EndoscopyReportPreviewSheet: React.FC<EndoscopyReportPreviewSheetPr
                               isCompactView ? 'text-[9.5px] pl-0.5' : 'text-xs pl-1'
                             }`}
                           >
-                            {formVocalCordsFindings || formEsophagusFindings}
+                            {formVocalCordsFindings}
                           </p>
                         </div>
                       )}
-                      {(formTracheaFindings || formStomachFindings) && (
+                      {formTracheaFindings && (
                         <div className="leading-normal">
                           <span
                             className={`font-extrabold text-slate-950 block uppercase tracking-wide transition-all ${
@@ -463,11 +463,11 @@ export const EndoscopyReportPreviewSheet: React.FC<EndoscopyReportPreviewSheetPr
                               isCompactView ? 'text-[9.5px] pl-0.5' : 'text-xs pl-1'
                             }`}
                           >
-                            {formTracheaFindings || formStomachFindings}
+                            {formTracheaFindings}
                           </p>
                         </div>
                       )}
-                      {(formBronchialTreeFindings || formDuodenumFindings) && (
+                      {formBronchialTreeFindings && (
                         <div className="leading-normal">
                           <span
                             className={`font-extrabold text-slate-950 block uppercase tracking-wide transition-all ${
@@ -481,11 +481,11 @@ export const EndoscopyReportPreviewSheet: React.FC<EndoscopyReportPreviewSheetPr
                               isCompactView ? 'text-[9.5px] pl-0.5' : 'text-xs pl-1'
                             }`}
                           >
-                            {formBronchialTreeFindings || formDuodenumFindings}
+                            {formBronchialTreeFindings}
                           </p>
                         </div>
                       )}
-                      {(formBalBiopsyFindings || formColonFindings) && (
+                      {formBalBiopsyFindings && (
                         <div className="leading-normal">
                           <span
                             className={`font-extrabold text-slate-950 block uppercase tracking-wide transition-all ${
@@ -499,7 +499,7 @@ export const EndoscopyReportPreviewSheet: React.FC<EndoscopyReportPreviewSheetPr
                               isCompactView ? 'text-[9.5px] pl-0.5' : 'text-xs pl-1'
                             }`}
                           >
-                            {formBalBiopsyFindings || formColonFindings}
+                            {formBalBiopsyFindings}
                           </p>
                         </div>
                       )}

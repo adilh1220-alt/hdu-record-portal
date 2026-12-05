@@ -1749,10 +1749,10 @@ export const generateSingleEndoscopyReportPDFDoc = async (record: EndoscopyRecor
   const isColonoscopy = record.procedure?.toLowerCase().includes("colonoscopy") || record.procedure?.toLowerCase().includes("colon");
 
   if (isBronchoscopy) {
-    const vc = record.vocalCordsFindings || record.esophagusFindings;
-    const tr = record.tracheaFindings || record.stomachFindings;
-    const bt = record.bronchialTreeFindings || record.duodenumFindings;
-    const bal = record.balBiopsyFindings || record.colonFindings;
+    const vc = record.vocalCordsFindings;
+    const tr = record.tracheaFindings;
+    const bt = record.bronchialTreeFindings;
+    const bal = record.balBiopsyFindings;
     if (vc) findingsText += `VOCAL CORDS & LARYNX:\n${vc}\n\n`;
     if (tr) findingsText += `TRACHEA & CARINA:\n${tr}\n\n`;
     if (bt) findingsText += `BRONCHIAL TREE (MAIN & SEGMENTAL):\n${bt}\n\n`;

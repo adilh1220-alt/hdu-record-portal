@@ -557,10 +557,10 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
     setFormDuodenumFindings(draftToRestore.duodenumFindings || '');
     setFormDuodenum2ndPartFindings(draftToRestore.duodenum2ndPartFindings || '');
     setFormColonFindings(draftToRestore.colonFindings || '');
-    setFormVocalCordsFindings(draftToRestore.vocalCordsFindings || draftToRestore.esophagusFindings || '');
-    setFormTracheaFindings(draftToRestore.tracheaFindings || draftToRestore.stomachFindings || '');
-    setFormBronchialTreeFindings(draftToRestore.bronchialTreeFindings || draftToRestore.duodenumFindings || '');
-    setFormBalBiopsyFindings(draftToRestore.balBiopsyFindings || draftToRestore.colonFindings || '');
+    setFormVocalCordsFindings(draftToRestore.vocalCordsFindings || '');
+    setFormTracheaFindings(draftToRestore.tracheaFindings || '');
+    setFormBronchialTreeFindings(draftToRestore.bronchialTreeFindings || '');
+    setFormBalBiopsyFindings(draftToRestore.balBiopsyFindings || '');
     setFormRectumFindings(draftToRestore.rectumFindings || '');
     setFormSigmoidColonFindings(draftToRestore.sigmoidColonFindings || '');
     setFormTransverseColonFindings(draftToRestore.transverseColonFindings || '');
@@ -1126,10 +1126,10 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
       setFormDuodenumFindings(draft?.duodenumFindings ?? (editingRecord.duodenumFindings || ''));
       setFormDuodenum2ndPartFindings(draft?.duodenum2ndPartFindings ?? (editingRecord.duodenum2ndPartFindings || ''));
       setFormColonFindings(draft?.colonFindings ?? (editingRecord.colonFindings || ''));
-      setFormVocalCordsFindings(draft?.vocalCordsFindings ?? (editingRecord.vocalCordsFindings || editingRecord.esophagusFindings || ''));
-      setFormTracheaFindings(draft?.tracheaFindings ?? (editingRecord.tracheaFindings || editingRecord.stomachFindings || ''));
-      setFormBronchialTreeFindings(draft?.bronchialTreeFindings ?? (editingRecord.bronchialTreeFindings || editingRecord.duodenumFindings || ''));
-      setFormBalBiopsyFindings(draft?.balBiopsyFindings ?? (editingRecord.balBiopsyFindings || editingRecord.colonFindings || ''));
+      setFormVocalCordsFindings(draft?.vocalCordsFindings ?? (editingRecord.vocalCordsFindings || ''));
+      setFormTracheaFindings(draft?.tracheaFindings ?? (editingRecord.tracheaFindings || ''));
+      setFormBronchialTreeFindings(draft?.bronchialTreeFindings ?? (editingRecord.bronchialTreeFindings || ''));
+      setFormBalBiopsyFindings(draft?.balBiopsyFindings ?? (editingRecord.balBiopsyFindings || ''));
       setFormRectumFindings(draft?.rectumFindings ?? (editingRecord.rectumFindings || ''));
       setFormSigmoidColonFindings(draft?.sigmoidColonFindings ?? (editingRecord.sigmoidColonFindings || ''));
       setFormTransverseColonFindings(draft?.transverseColonFindings ?? (editingRecord.transverseColonFindings || ''));
@@ -2419,9 +2419,16 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
                 }`}
                 title={!formDate ? "Please select a Procedure Date" : isDateInFuture ? "Procedure Date cannot be in the future" : !isFormValid ? "Click to highlight missing patient details" : "Save Records"}
               >
-                <svg className={`w-3 h-3 shrink-0 ${isFormValid ? 'text-emerald-600' : 'text-slate-400'}`} fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
-                </svg>
+                {isSaving ? (
+                  <svg className="w-3 h-3 shrink-0 animate-spin text-emerald-600" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  </svg>
+                ) : (
+                  <svg className={`w-3 h-3 shrink-0 ${isFormValid ? 'text-emerald-600' : 'text-slate-400'}`} fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+                  </svg>
+                )}
                 <span>{isSaving ? 'Saving...' : 'Save'}</span>
               </button>
 
@@ -2442,9 +2449,16 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
                 }`}
                 title={!formDate ? "Please select a Procedure Date" : isDateInFuture ? "Procedure Date cannot be in the future" : !isFormValid ? "Click to highlight missing patient details" : "Save and Download"}
               >
-                <svg className={`w-3 h-3 shrink-0 ${isFormValid ? 'text-white' : 'text-slate-400'}`} fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-                </svg>
+                {isSaving ? (
+                  <svg className="w-3 h-3 shrink-0 animate-spin text-white" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  </svg>
+                ) : (
+                  <svg className={`w-3 h-3 shrink-0 ${isFormValid ? 'text-white' : 'text-slate-400'}`} fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                  </svg>
+                )}
                 <span>{isSaving ? 'Saving...' : 'Save & Download'}</span>
               </button>
             </div>
@@ -2553,9 +2567,9 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
             {/* TAB CONTENT panels */}
             <div className="flex-1 overflow-y-auto pr-1 max-h-[60vh] space-y-6 text-slate-700">
               {activeFormTab === 'demographics' && (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="space-y-2">
-                    <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Medical Record Number (MRN/Reg No) *</label>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5 max-w-4xl mx-auto w-full">
+                  <div className="space-y-1.5">
+                    <label className="text-[10px] font-black text-slate-600 uppercase tracking-widest">Medical Record Number (MRN/Reg No) *</label>
                     <input
                       type="text"
                       inputMode="numeric"
@@ -2569,10 +2583,10 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
                         }
                       }}
                       placeholder="Enter MRN/Reg No (Max 8 digits)"
-                      className={`w-full px-4 py-3 bg-white border rounded-xl text-xs font-bold text-slate-800 outline-none focus:ring-2 focus:border-indigo-500/50 hover:border-slate-400 transition-all ${
+                      className={`w-full px-3.5 py-2.5 bg-white border rounded-xl text-xs font-bold text-slate-900 outline-none focus:ring-2 focus:border-indigo-600 hover:border-slate-500 transition-all ${
                         showValidationErrors && isRegNoInvalid
                           ? 'border-rose-500 ring-2 ring-rose-500/10 shadow-[0_0_8px_rgba(244,63,94,0.15)]' 
-                          : 'border-slate-300 focus:ring-indigo-500/10'
+                          : 'border-slate-400 focus:ring-indigo-100'
                       }`}
                     />
                     {showValidationErrors && isRegNoInvalid && (
@@ -2581,18 +2595,18 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
                       </p>
                     )}
                   </div>
-                  <div className="space-y-2">
-                    <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Patient Full Name *</label>
+                  <div className="space-y-1.5">
+                    <label className="text-[10px] font-black text-slate-600 uppercase tracking-widest">Patient Full Name *</label>
                     <input
                       type="text"
                       required
                       value={formName}
                       onChange={(e) => setFormName(e.target.value.toUpperCase())}
                       placeholder="Enter patient complete name"
-                      className={`w-full px-4 py-3 bg-white border rounded-xl text-xs font-bold text-slate-800 uppercase outline-none focus:ring-2 focus:border-indigo-500/50 hover:border-slate-400 transition-all ${
+                      className={`w-full px-3.5 py-2.5 bg-white border rounded-xl text-xs font-bold text-slate-900 uppercase outline-none focus:ring-2 focus:border-indigo-600 hover:border-slate-500 transition-all ${
                         showValidationErrors && isNameInvalid
                           ? 'border-rose-500 ring-2 ring-rose-500/10 shadow-[0_0_8px_rgba(244,63,94,0.15)]' 
-                          : 'border-slate-300 focus:ring-indigo-500/10'
+                          : 'border-slate-400 focus:ring-indigo-100'
                       }`}
                     />
                     {showValidationErrors && isNameInvalid && (
@@ -2601,8 +2615,8 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
                       </p>
                     )}
                   </div>
-                  <div className="space-y-2">
-                    <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Age (In Years) *</label>
+                  <div className="space-y-1.5">
+                    <label className="text-[10px] font-black text-slate-600 uppercase tracking-widest">Age (In Years) *</label>
                     <input
                       type="text"
                       inputMode="numeric"
@@ -2616,10 +2630,10 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
                         }
                       }}
                       placeholder="e.g. 52"
-                      className={`w-full px-4 py-3 bg-white border rounded-xl text-xs font-bold text-slate-800 outline-none focus:ring-2 focus:border-indigo-500/50 hover:border-slate-400 transition-all ${
+                      className={`w-full px-3.5 py-2.5 bg-white border rounded-xl text-xs font-bold text-slate-900 outline-none focus:ring-2 focus:border-indigo-600 hover:border-slate-500 transition-all ${
                         showValidationErrors && isAgeInvalid
                           ? 'border-rose-500 ring-2 ring-rose-500/10 shadow-[0_0_8px_rgba(244,63,94,0.15)]' 
-                          : 'border-slate-300 focus:ring-indigo-500/10'
+                          : 'border-slate-400 focus:ring-indigo-100'
                       }`}
                     />
                     {showValidationErrors && isAgeInvalid && (
@@ -2628,26 +2642,26 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
                       </p>
                     )}
                   </div>
-                  <div className="space-y-2">
-                    <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Gender *</label>
+                  <div className="space-y-1.5">
+                    <label className="text-[10px] font-black text-slate-600 uppercase tracking-widest">Gender *</label>
                     <select
                       required
                       value={formGender}
                       onChange={(e) => setFormGender(e.target.value)}
-                      className={`w-full px-4 py-3 bg-white border rounded-xl text-xs font-bold outline-none focus:ring-2 focus:border-indigo-500/50 hover:border-slate-400 transition-all cursor-pointer ${
-                        !formGender ? 'text-slate-400' : 'text-slate-800'
+                      className={`w-full px-3.5 py-2.5 bg-white border rounded-xl text-xs font-bold outline-none focus:ring-2 focus:border-indigo-600 hover:border-slate-500 transition-all cursor-pointer ${
+                        !formGender ? 'text-slate-400' : 'text-slate-900'
                       } ${
                         genderMismatchWarning
                           ? 'border-amber-500 ring-2 ring-amber-500/20 bg-amber-50/40'
                           : showValidationErrors && isGenderInvalid
                             ? 'border-rose-500 ring-2 ring-rose-500/10 shadow-[0_0_8px_rgba(244,63,94,0.15)]'
-                            : 'border-slate-300 focus:ring-indigo-500/10'
+                            : 'border-slate-400 focus:ring-indigo-100'
                       }`}
                     >
                       <option value="" className="bg-white text-slate-400">-- Select Gender --</option>
-                      <option value="Male" className="bg-white text-slate-800">Male</option>
-                      <option value="Female" className="bg-white text-slate-800">Female</option>
-                      <option value="Other" className="bg-white text-slate-800">Other</option>
+                      <option value="Male" className="bg-white text-slate-900">Male</option>
+                      <option value="Female" className="bg-white text-slate-900">Female</option>
+                      <option value="Other" className="bg-white text-slate-900">Other</option>
                     </select>
                     {showValidationErrors && isGenderInvalid && (
                       <p className="text-[9px] font-black text-red-500 uppercase tracking-wider mt-1 animate-pulse">
@@ -2660,28 +2674,28 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
                       </p>
                     )}
                   </div>
-                  <div className="space-y-2">
-                    <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Referring Physician / Consultant</label>
+                  <div className="space-y-1.5">
+                    <label className="text-[10px] font-bold text-slate-600 uppercase tracking-wider">Referring Physician / Consultant</label>
                     <input
                       type="text"
                       value={formReferringPhysician}
                       onChange={(e) => setFormReferringPhysician(e.target.value.toUpperCase())}
                       placeholder="Referrer clinician name"
-                      className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-800 uppercase outline-none focus:ring-2 focus:ring-indigo-500/10 focus:border-indigo-500 hover:border-slate-400 transition-all"
+                      className="w-full px-3.5 py-2.5 bg-white border border-slate-400 rounded-xl text-xs font-bold text-slate-900 uppercase outline-none focus:ring-2 focus:ring-indigo-100 focus:border-indigo-600 hover:border-slate-500 transition-all"
                     />
                   </div>
                   <div className="grid grid-cols-2 gap-3">
-                    <div className="space-y-2">
-                      <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Procedure Date *</label>
+                    <div className="space-y-1.5">
+                      <label className="text-[10px] font-bold text-slate-600 uppercase tracking-wider">Procedure Date *</label>
                       <input
                         id="endoscopy-field-date"
                         type="date"
                         value={formDate}
                         onChange={(e) => setFormDate(e.target.value)}
-                        className={`w-full px-4 py-3 bg-white border rounded-xl text-xs font-bold text-slate-800 outline-none focus:ring-2 focus:border-indigo-500/50 hover:border-slate-400 transition-all ${
+                        className={`w-full px-3.5 py-2.5 bg-white border rounded-xl text-xs font-bold text-slate-900 outline-none focus:ring-2 focus:border-indigo-600 hover:border-slate-500 transition-all ${
                           showValidationErrors && (!formDate || isDateInFuture)
                             ? 'border-rose-500 ring-2 ring-rose-500/10 shadow-[0_0_8px_rgba(244,63,94,0.15)]' 
-                            : 'border-slate-300 focus:ring-indigo-500/10'
+                            : 'border-slate-400 focus:ring-indigo-100'
                         }`}
                       />
                       {showValidationErrors && !formDate && (
@@ -2695,13 +2709,13 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
                         </p>
                       )}
                     </div>
-                    <div className="space-y-2">
-                      <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Procedure Time</label>
+                    <div className="space-y-1.5">
+                      <label className="text-[10px] font-bold text-slate-600 uppercase tracking-wider">Procedure Time</label>
                       <input
                         type="time"
                         value={formTime}
                         onChange={(e) => setFormTime(e.target.value)}
-                        className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-800 outline-none focus:ring-2 focus:ring-indigo-500/10 focus:border-indigo-500 hover:border-slate-400 transition-all"
+                        className="w-full px-3.5 py-2.5 bg-white border border-slate-400 rounded-xl text-xs font-bold text-slate-900 outline-none focus:ring-2 focus:ring-indigo-100 focus:border-indigo-600 hover:border-slate-500 transition-all"
                       />
                     </div>
                   </div>
@@ -2878,9 +2892,204 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
                         </div>
                       ))}
                     </div>
+                  ) : isBronchoscopy ? (
+                    <div className="border border-slate-200 rounded-2xl p-5 bg-slate-50 space-y-6 animate-fadeIn">
+                      {/* Clinical Indications for Bronchoscopy */}
+                      <div className="space-y-3 pb-5 border-b border-slate-200">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                          <span className="text-[11px] font-bold uppercase text-slate-700 tracking-wider">
+                            Clinical Indications for Examination
+                          </span>
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => setFormIndications("")}
+                              className="text-[8px] bg-rose-50 text-rose-600 px-2.5 py-1 rounded font-bold uppercase tracking-wider hover:bg-rose-100 transition-all border border-rose-200 shadow-sm cursor-pointer"
+                            >
+                              × Clear
+                            </button>
+                            <VoiceDictationButton context="dictation" onTranscript={(text) => setFormIndications(prev => prev ? `${prev} ${text}` : text)} />
+                          </div>
+                        </div>
+                        <textarea
+                          rows={2}
+                          value={formIndications}
+                          onChange={(e) => setFormIndications(e.target.value)}
+                          placeholder="e.g. Unexplained cough, hemoptysis, recurrent pulmonary infiltrates..."
+                          className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-800 outline-none focus:ring-2 focus:ring-indigo-500/10 focus:border-indigo-500 hover:border-slate-400 transition-all"
+                        />
+                      </div>
+
+                      <div className="flex items-center space-x-2 border-b border-slate-200 pb-3">
+                        <svg className="w-5 h-5 text-red-500 animate-pulse" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                        <h3 className="text-xs font-black text-slate-800 uppercase tracking-widest">Bronchoscopy Anatomical Findings</h3>
+                      </div>
+
+                      {/* 1. Vocal Cords & Larynx Findings */}
+                      <div className="space-y-3">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                          <span className="text-[11px] font-bold uppercase text-red-600 tracking-wider">
+                            1. Vocal Cords & Larynx Findings
+                          </span>
+                          <div className="flex flex-wrap gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => setFormVocalCordsFindings("Normal vocal cords with preserved bilateral mobility. Laryngeal anatomy is intact and normal. No mass or erythema.")}
+                              className="text-[8px] bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 px-2.5 py-1 rounded font-bold uppercase tracking-wider transition-all shadow-sm cursor-pointer"
+                            >
+                              ✓ Normal Cords
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setFormVocalCordsFindings("Laryngeal mucosa is mildly hyperemic. Vocal cords are symmetric but show mildly restricted abduction on the left side. No vocal cord lesions.")}
+                              className="text-[8px] bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 px-2.5 py-1 rounded font-bold uppercase tracking-wider transition-all shadow-sm cursor-pointer"
+                            >
+                              ⚠ Restricted Mobility
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setFormVocalCordsFindings("")}
+                              className="text-[8px] bg-rose-50 text-rose-600 px-2.5 py-1 rounded font-bold uppercase tracking-wider hover:bg-rose-100 transition-all border border-rose-200 shadow-sm cursor-pointer"
+                            >
+                              × Clear
+                            </button>
+                            <VoiceDictationButton context="dictation" onTranscript={(text) => setFormVocalCordsFindings(prev => prev ? `${prev} ${text}` : text)} />
+                          </div>
+                        </div>
+                        <textarea
+                          rows={3}
+                          value={formVocalCordsFindings}
+                          onChange={(e) => setFormVocalCordsFindings(e.target.value)}
+                          placeholder="Describe laryngeal mucosa, vocal cord appearance, mobility..."
+                          className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-800 outline-none focus:ring-2 focus:ring-indigo-500/10 focus:border-indigo-500 hover:border-slate-400 transition-all"
+                        />
+                      </div>
+
+                      {/* 2. Trachea & Carina Findings */}
+                      <div className="space-y-3">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                          <span className="text-[11px] font-bold uppercase text-red-600 tracking-wider">
+                            2. Trachea & Carina Findings
+                          </span>
+                          <div className="flex flex-wrap gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => setFormTracheaFindings("Trachea is patent without stenosis, compression, or tracheomalacia. Tracheal rings are well-defined. Main Carina is sharp, mobile, and normal.")}
+                              className="text-[8px] bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 px-2.5 py-1 rounded font-bold uppercase tracking-wider transition-all shadow-sm cursor-pointer"
+                            >
+                              ✓ Normal Trachea
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setFormTracheaFindings("Tracheal mucosa is mildly congested with secretions. Main Carina is blunted and widened, suggesting extrinsic subcarinal adenopathy/compression.")}
+                              className="text-[8px] bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 px-2.5 py-1 rounded font-bold uppercase tracking-wider transition-all shadow-sm cursor-pointer"
+                            >
+                              ⚠ Blunted Carina
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setFormTracheaFindings("")}
+                              className="text-[8px] bg-rose-50 text-rose-600 px-2.5 py-1 rounded font-bold uppercase tracking-wider hover:bg-rose-100 transition-all border border-rose-200 shadow-sm cursor-pointer"
+                            >
+                              × Clear
+                            </button>
+                            <VoiceDictationButton context="dictation" onTranscript={(text) => setFormTracheaFindings(prev => prev ? `${prev} ${text}` : text)} />
+                          </div>
+                        </div>
+                        <textarea
+                          rows={3}
+                          value={formTracheaFindings}
+                          onChange={(e) => setFormTracheaFindings(e.target.value)}
+                          placeholder="Describe tracheal patency, rings, stenosis, and carinal sharpness/mobility..."
+                          className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-800 outline-none focus:ring-2 focus:ring-indigo-500/10 focus:border-indigo-500 hover:border-slate-400 transition-all"
+                        />
+                      </div>
+
+                      {/* 3. Bronchial Tree (Main & Segmental) */}
+                      <div className="space-y-3">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                          <span className="text-[11px] font-bold uppercase text-red-600 tracking-wider">
+                            3. Bronchial Tree (Main & Segmental)
+                          </span>
+                          <div className="flex flex-wrap gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => setFormBronchialTreeFindings("Left and right bronchial trees visualized up to subsegmental levels. Mucosa is normal. No endobronchial lesions, active bleeding, or purulent secretions noted.")}
+                              className="text-[8px] bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 px-2.5 py-1 rounded font-bold uppercase tracking-wider transition-all shadow-sm cursor-pointer"
+                            >
+                              ✓ Normal Bronchi
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setFormBronchialTreeFindings("Bilateral bronchial trees show diffuse mucosal erythema with thick mucopurulent secretions originating from the right middle and lower lobes. Cleared with suction.")}
+                              className="text-[8px] bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 px-2.5 py-1 rounded font-bold uppercase tracking-wider transition-all shadow-sm cursor-pointer"
+                            >
+                              ⚠ Secretions Template
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setFormBronchialTreeFindings("")}
+                              className="text-[8px] bg-rose-50 text-rose-600 px-2.5 py-1 rounded font-bold uppercase tracking-wider hover:bg-rose-100 transition-all border border-rose-200 shadow-sm cursor-pointer"
+                            >
+                              × Clear
+                            </button>
+                            <VoiceDictationButton context="dictation" onTranscript={(text) => setFormBronchialTreeFindings(prev => prev ? `${prev} ${text}` : text)} />
+                          </div>
+                        </div>
+                        <textarea
+                          rows={3}
+                          value={formBronchialTreeFindings}
+                          onChange={(e) => setFormBronchialTreeFindings(e.target.value)}
+                          placeholder="Describe left and right main bronchi, lobar divisions, segmental openings, secretions..."
+                          className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-800 outline-none focus:ring-2 focus:ring-indigo-500/10 focus:border-indigo-500 hover:border-slate-400 transition-all"
+                        />
+                      </div>
+
+                      {/* 4. BAL & Biopsy Findings */}
+                      <div className="space-y-3">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                          <span className="text-[11px] font-bold uppercase text-red-600 tracking-wider">
+                            4. BAL & Biopsy Findings
+                          </span>
+                          <div className="flex flex-wrap gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => setFormBalBiopsyFindings("Bronchoalveolar lavage (BAL) performed in the Right Middle Lobe (RML) using 100ml of sterile saline. Return was cloudy but clear of gross blood, with ~60% recovery. Sent for analysis.")}
+                              className="text-[8px] bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 px-2.5 py-1 rounded font-bold uppercase tracking-wider transition-all shadow-sm cursor-pointer"
+                            >
+                              ✓ BAL RML Normal
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setFormBalBiopsyFindings("Serial Bronchoalveolar lavage (BAL) performed in the Right Lower Lobe (RLL). Return was progressively more bloody across three sequential aliquots, consistent with Diffuse Alveolar Hemorrhage.")}
+                              className="text-[8px] bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 px-2.5 py-1 rounded font-bold uppercase tracking-wider transition-all shadow-sm cursor-pointer"
+                            >
+                              ⚠ Alveolar Hemorrhage
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setFormBalBiopsyFindings("")}
+                              className="text-[8px] bg-rose-50 text-rose-600 px-2.5 py-1 rounded font-bold uppercase tracking-wider hover:bg-rose-100 transition-all border border-rose-200 shadow-sm cursor-pointer"
+                            >
+                              × Clear
+                            </button>
+                            <VoiceDictationButton context="dictation" onTranscript={(text) => setFormBalBiopsyFindings(prev => prev ? `${prev} ${text}` : text)} />
+                          </div>
+                        </div>
+                        <textarea
+                          rows={3}
+                          value={formBalBiopsyFindings}
+                          onChange={(e) => setFormBalBiopsyFindings(e.target.value)}
+                          placeholder="Describe BAL location, volume, appearance of return, or any endobronchial biopsy sites..."
+                          className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-800 outline-none focus:ring-2 focus:ring-indigo-500/10 focus:border-indigo-500 hover:border-slate-400 transition-all"
+                        />
+                      </div>
+                    </div>
                   ) : (
                     <div className="border border-slate-200 rounded-2xl p-5 bg-slate-50 space-y-6 animate-fadeIn">
-                      {/* Clinical Indications for Upper GI / Bronchoscopy */}
+                      {/* Upper GI / EGD fields */}
                       <div className="space-y-3 pb-5 border-b border-slate-200">
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                           <span className="text-[11px] font-bold uppercase text-slate-700 tracking-wider">
@@ -2913,347 +3122,191 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
                         <h3 className="text-xs font-black text-slate-800 uppercase tracking-widest">Structured Anatomical Findings & Templates</h3>
                       </div>
 
-
-
-                      {/* 1. Esophagus (Upper GI) / Vocal Cords (Bronchoscopy) */}
+                      {/* 1. Esophagus Findings */}
                       <div className="space-y-3">
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                           <span className="text-[11px] font-bold uppercase text-red-600 tracking-wider">
-                            {isBronchoscopy ? "1. Vocal Cords & Larynx Findings" : "1. Esophagus Findings"}
+                            1. Esophagus Findings
                           </span>
                           <div className="flex flex-wrap gap-1.5">
-                            {isBronchoscopy ? (
-                              <>
-                                <button
-                                  type="button"
-                                  onClick={() => setFormVocalCordsFindings("Normal vocal cords with preserved bilateral mobility. Laryngeal anatomy is intact and normal. No mass or erythema.")}
-                                  className="text-[8px] bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 px-2.5 py-1 rounded font-bold uppercase tracking-wider transition-all shadow-sm cursor-pointer"
-                                >
-                                  ✓ Normal Cords
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => setFormVocalCordsFindings("Laryngeal mucosa is mildly hyperemic. Vocal cords are symmetric but show mildly restricted abduction on the left side. No vocal cord lesions.")}
-                                  className="text-[8px] bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 px-2.5 py-1 rounded font-bold uppercase tracking-wider transition-all shadow-sm cursor-pointer"
-                                >
-                                  ⚠ Restricted Mobility
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => setFormVocalCordsFindings("")}
-                                  className="text-[8px] bg-rose-50 text-rose-600 px-2.5 py-1 rounded font-bold uppercase tracking-wider hover:bg-rose-100 transition-all border border-rose-200 shadow-sm cursor-pointer"
-                                >
-                                  × Clear
-                                </button>
-                                <VoiceDictationButton context="dictation" onTranscript={(text) => setFormVocalCordsFindings(prev => prev ? `${prev} ${text}` : text)} />
-                              </>
-                            ) : (
-                              <>
-                                <button
-                                  type="button"
-                                  onClick={() => setFormEsophagusFindings("Normal esophageal mucosa. Z-line is distinct and at normal level (~40cm). No varices, ulceration, stricture, or masses seen.")}
-                                  className="text-[8px] bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 px-2.5 py-1 rounded font-bold uppercase tracking-wider transition-all shadow-sm cursor-pointer"
-                                >
-                                  ✓ Normal Template
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => setFormEsophagusFindings("Grade I esophageal varices noted in lower third of esophagus without red color signs. Rest of esophageal mucosa normal.")}
-                                  className="text-[8px] bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 px-2.5 py-1 rounded font-bold uppercase tracking-wider transition-all shadow-sm cursor-pointer"
-                                >
-                                  ⚠ Varices Template
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => setFormEsophagusFindings("")}
-                                  className="text-[8px] bg-rose-50 text-rose-600 px-2.5 py-1 rounded font-bold uppercase tracking-wider hover:bg-rose-100 transition-all border border-rose-200 shadow-sm cursor-pointer"
-                                >
-                                  × Clear
-                                </button>
-                                <VoiceDictationButton context="dictation" onTranscript={(text) => setFormEsophagusFindings(prev => prev ? `${prev} ${text}` : text)} />
-                              </>
-                            )}
+                            <button
+                              type="button"
+                              onClick={() => setFormEsophagusFindings("Normal esophageal mucosa. Z-line is distinct and at normal level (~40cm). No varices, ulceration, stricture, or masses seen.")}
+                              className="text-[8px] bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 px-2.5 py-1 rounded font-bold uppercase tracking-wider transition-all shadow-sm cursor-pointer"
+                            >
+                              ✓ Normal Template
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setFormEsophagusFindings("Grade I esophageal varices noted in lower third of esophagus without red color signs. Rest of esophageal mucosa normal.")}
+                              className="text-[8px] bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 px-2.5 py-1 rounded font-bold uppercase tracking-wider transition-all shadow-sm cursor-pointer"
+                            >
+                              ⚠ Varices Template
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setFormEsophagusFindings("")}
+                              className="text-[8px] bg-rose-50 text-rose-600 px-2.5 py-1 rounded font-bold uppercase tracking-wider hover:bg-rose-100 transition-all border border-rose-200 shadow-sm cursor-pointer"
+                            >
+                              × Clear
+                            </button>
+                            <VoiceDictationButton context="dictation" onTranscript={(text) => setFormEsophagusFindings(prev => prev ? `${prev} ${text}` : text)} />
                           </div>
                         </div>
                         <textarea
                           rows={3}
-                          value={isBronchoscopy ? formVocalCordsFindings : formEsophagusFindings}
-                          onChange={(e) => isBronchoscopy ? setFormVocalCordsFindings(e.target.value) : setFormEsophagusFindings(e.target.value)}
-                          placeholder={isBronchoscopy ? "Describe laryngeal mucosa, vocal cord appearance, mobility..." : "Describe Esophagus mucosa, varices, Z-line, lumen, motility..."}
+                          value={formEsophagusFindings}
+                          onChange={(e) => setFormEsophagusFindings(e.target.value)}
+                          placeholder="Describe Esophagus mucosa, varices, Z-line, lumen, motility..."
                           className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-800 outline-none focus:ring-2 focus:ring-indigo-500/10 focus:border-indigo-500 hover:border-slate-400 transition-all"
                         />
                       </div>
 
-                      {/* 2. Stomach (Upper GI) / Trachea & Carina (Bronchoscopy) */}
+                      {/* 2. Stomach Findings */}
                       <div className="space-y-3">
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                           <span className="text-[11px] font-bold uppercase text-red-600 tracking-wider">
-                            {isBronchoscopy ? "2. Trachea & Carina Findings" : "2. Stomach Findings"}
+                            2. Stomach Findings
                           </span>
                           <div className="flex flex-wrap gap-1.5">
-                            {isBronchoscopy ? (
-                              <>
-                                <button
-                                  type="button"
-                                  onClick={() => setFormTracheaFindings("Trachea is patent without stenosis, compression, or tracheomalacia. Tracheal rings are well-defined. Main Carina is sharp, mobile, and normal.")}
-                                  className="text-[8px] bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 px-2.5 py-1 rounded font-bold uppercase tracking-wider transition-all shadow-sm cursor-pointer"
-                                >
-                                  ✓ Normal Trachea
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => setFormTracheaFindings("Tracheal mucosa is mildly congested with secretions. Main Carina is blunted and widened, suggesting extrinsic subcarinal adenopathy/compression.")}
-                                  className="text-[8px] bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 px-2.5 py-1 rounded font-bold uppercase tracking-wider transition-all shadow-sm cursor-pointer"
-                                >
-                                  ⚠ Blunted Carina
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => setFormTracheaFindings("")}
-                                  className="text-[8px] bg-rose-50 text-rose-600 px-2.5 py-1 rounded font-bold uppercase tracking-wider hover:bg-rose-100 transition-all border border-rose-200 shadow-sm cursor-pointer"
-                                >
-                                  × Clear
-                                </button>
-                                <VoiceDictationButton context="dictation" onTranscript={(text) => setFormTracheaFindings(prev => prev ? `${prev} ${text}` : text)} />
-                              </>
-                            ) : (
-                              <>
-                                <button
-                                  type="button"
-                                  onClick={() => setFormStomachFindings("Normal gastric mucosa with regular rugal folds. Body and fundus clear.")}
-                                  className="text-[8px] bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 px-2.5 py-1 rounded font-bold uppercase tracking-wider transition-all shadow-sm cursor-pointer"
-                                >
-                                  ✓ Normal Stomach
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => setFormStomachFindings("Moderate mucosal erythema, congestion, and subepithelial petechial hemorrhages seen in the gastric body and fundus.")}
-                                  className="text-[8px] bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 px-2.5 py-1 rounded font-bold uppercase tracking-wider transition-all shadow-sm cursor-pointer"
-                                >
-                                  Gastritis Template
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => setFormStomachFindings("")}
-                                  className="text-[8px] bg-rose-50 text-rose-600 px-2.5 py-1 rounded font-bold uppercase tracking-wider hover:bg-rose-100 transition-all border border-rose-200 shadow-sm cursor-pointer"
-                                >
-                                  × Clear
-                                </button>
-                                <VoiceDictationButton context="dictation" onTranscript={(text) => setFormStomachFindings(prev => prev ? `${prev} ${text}` : text)} />
-                              </>
-                            )}
+                            <button
+                              type="button"
+                              onClick={() => setFormStomachFindings("Normal gastric mucosa with regular rugal folds. Body and fundus clear.")}
+                              className="text-[8px] bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 px-2.5 py-1 rounded font-bold uppercase tracking-wider transition-all shadow-sm cursor-pointer"
+                            >
+                              ✓ Normal Stomach
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setFormStomachFindings("Moderate mucosal erythema, congestion, and subepithelial petechial hemorrhages seen in the gastric body and fundus.")}
+                              className="text-[8px] bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 px-2.5 py-1 rounded font-bold uppercase tracking-wider transition-all shadow-sm cursor-pointer"
+                            >
+                              Gastritis Template
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setFormStomachFindings("")}
+                              className="text-[8px] bg-rose-50 text-rose-600 px-2.5 py-1 rounded font-bold uppercase tracking-wider hover:bg-rose-100 transition-all border border-rose-200 shadow-sm cursor-pointer"
+                            >
+                              × Clear
+                            </button>
+                            <VoiceDictationButton context="dictation" onTranscript={(text) => setFormStomachFindings(prev => prev ? `${prev} ${text}` : text)} />
                           </div>
                         </div>
                         <textarea
                           rows={3}
-                          value={isBronchoscopy ? formTracheaFindings : formStomachFindings}
-                          onChange={(e) => isBronchoscopy ? setFormTracheaFindings(e.target.value) : setFormStomachFindings(e.target.value)}
-                          placeholder={isBronchoscopy ? "Describe tracheal patency, rings, stenosis, and carinal sharpness/mobility..." : "Describe Gastric Fundus, Body, mucosal congestion, ulcers..."}
+                          value={formStomachFindings}
+                          onChange={(e) => setFormStomachFindings(e.target.value)}
+                          placeholder="Describe Gastric Fundus, Body, mucosal congestion, ulcers..."
                           className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-800 outline-none focus:ring-2 focus:ring-indigo-500/10 focus:border-indigo-500 hover:border-slate-400 transition-all"
                         />
                       </div>
 
-                      {/* 3. Antrum Findings (Only for EGD / Upper Endoscopy) */}
-                      {!isBronchoscopy && (
-                        <div className="space-y-3">
-                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                            <span className="text-[11px] font-bold uppercase text-red-600 tracking-wider">
-                              3. Antrum Findings
-                            </span>
-                            <div className="flex flex-wrap gap-1.5">
-                              <button
-                                type="button"
-                                onClick={() => setFormAntrumFindings("Normal gastric antrum. Pylorus is patent and easily traversed. No ulcerations, erosions, or masses noted.")}
-                                className="text-[8px] bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 px-2.5 py-1 rounded font-bold uppercase tracking-wider transition-all shadow-sm cursor-pointer"
-                              >
-                                ✓ Normal Antrum
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => setFormAntrumFindings("Moderate mucosal erythema, congestion, and subepithelial petechial hemorrhages seen in the gastric antrum. Biopsies taken for H. Pylori.")}
-                                className="text-[8px] bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 px-2.5 py-1 rounded font-bold uppercase tracking-wider transition-all shadow-sm cursor-pointer"
-                              >
-                                Antritis Template
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => setFormAntrumFindings("A clean-based, punched-out ulcer of approximately 8mm size noted on the lesser curvature of the gastric antrum. No active bleeding (Forrest Class III). Biopsies obtained from ulcer margin to rule out malignancy.")}
-                                className="text-[8px] bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 px-2.5 py-1 rounded font-bold uppercase tracking-wider transition-all shadow-sm cursor-pointer"
-                              >
-                                Antral Ulcer
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => setFormAntrumFindings("")}
-                                className="text-[8px] bg-rose-50 text-rose-600 px-2.5 py-1 rounded font-bold uppercase tracking-wider hover:bg-rose-100 transition-all border border-rose-200 shadow-sm cursor-pointer"
-                              >
-                                × Clear
-                              </button>
-                              <VoiceDictationButton context="dictation" onTranscript={(text) => setFormAntrumFindings(prev => prev ? `${prev} ${text}` : text)} />
-                            </div>
-                          </div>
-                          <textarea
-                            rows={3}
-                            value={formAntrumFindings}
-                            onChange={(e) => setFormAntrumFindings(e.target.value)}
-                            placeholder="Describe gastric antrum, pylorus, mucosal congestion, ulcers, biopsies taken..."
-                            className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-800 outline-none focus:ring-2 focus:ring-indigo-500/10 focus:border-indigo-500 hover:border-slate-400 transition-all"
-                          />
-                        </div>
-                      )}
-
-                      {/* 3. Bronchial Tree (Bronchoscopy) / 4. Duodenum Bulb (EGD) */}
+                      {/* 3. Antrum Findings */}
                       <div className="space-y-3">
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                           <span className="text-[11px] font-bold uppercase text-red-600 tracking-wider">
-                            {isBronchoscopy ? "3. Bronchial Tree (Lobar & Segmental)" : "4. Duodenum Bulb Findings"}
+                            3. Antrum Findings
                           </span>
                           <div className="flex flex-wrap gap-1.5">
-                            {isBronchoscopy ? (
-                              <>
-                                <button
-                                  type="button"
-                                  onClick={() => setFormBronchialTreeFindings("Left and right bronchial trees visualized up to subsegmental levels. Mucosa is normal. No endobronchial lesions, active bleeding, or purulent secretions noted.")}
-                                  className="text-[8px] bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 px-2.5 py-1 rounded font-bold uppercase tracking-wider transition-all shadow-sm cursor-pointer"
-                                >
-                                  ✓ Normal Bronchi
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => setFormBronchialTreeFindings("Bilateral bronchial trees show diffuse mucosal erythema with thick mucopurulent secretions originating from the right middle and lower lobes. Cleared with suction.")}
-                                  className="text-[8px] bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 px-2.5 py-1 rounded font-bold uppercase tracking-wider transition-all shadow-sm cursor-pointer"
-                                >
-                                  ⚠ Secretions Template
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => setFormBronchialTreeFindings("")}
-                                  className="text-[8px] bg-rose-50 text-rose-600 px-2.5 py-1 rounded font-bold uppercase tracking-wider hover:bg-rose-100 transition-all border border-rose-200 shadow-sm cursor-pointer"
-                                >
-                                  × Clear
-                                </button>
-                                <VoiceDictationButton context="dictation" onTranscript={(text) => setFormBronchialTreeFindings(prev => prev ? `${prev} ${text}` : text)} />
-                              </>
-                            ) : (
-                              <>
-                                <button
-                                  type="button"
-                                  onClick={() => setFormDuodenumFindings("Duodenal bulb visualized. Mucosa is normal throughout. No active bleeding, ulceration, or duodenitis seen.")}
-                                  className="text-[8px] bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 px-2.5 py-1 rounded font-bold uppercase tracking-wider transition-all shadow-sm cursor-pointer"
-                                >
-                                  ✓ Normal Bulb
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => setFormDuodenumFindings("An active, well-circumscribed ulcer (~6mm) with a clean base (Forrest Class III) seen on the anterior wall of the duodenal bulb with surrounding mucosal congestion.")}
-                                  className="text-[8px] bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 px-2.5 py-1 rounded font-bold uppercase tracking-wider transition-all shadow-sm cursor-pointer"
-                                >
-                                  Bulb Ulcer
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => setFormDuodenumFindings("")}
-                                  className="text-[8px] bg-rose-50 text-rose-600 px-2.5 py-1 rounded font-bold uppercase tracking-wider hover:bg-rose-100 transition-all border border-rose-200 shadow-sm cursor-pointer"
-                                >
-                                  × Clear
-                                </button>
-                                <VoiceDictationButton context="dictation" onTranscript={(text) => setFormDuodenumFindings(prev => prev ? `${prev} ${text}` : text)} />
-                              </>
-                            )}
+                            <button
+                              type="button"
+                              onClick={() => setFormAntrumFindings("Normal gastric antrum. Pylorus is patent and easily traversed. No ulcerations, erosions, or masses noted.")}
+                              className="text-[8px] bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 px-2.5 py-1 rounded font-bold uppercase tracking-wider transition-all shadow-sm cursor-pointer"
+                            >
+                              ✓ Normal Antrum
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setFormAntrumFindings("Moderate mucosal erythema, congestion, and subepithelial petechial hemorrhages seen in the gastric antrum. Biopsies taken for H. Pylori.")}
+                              className="text-[8px] bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 px-2.5 py-1 rounded font-bold uppercase tracking-wider transition-all shadow-sm cursor-pointer"
+                            >
+                              Antritis Template
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setFormAntrumFindings("")}
+                              className="text-[8px] bg-rose-50 text-rose-600 px-2.5 py-1 rounded font-bold uppercase tracking-wider hover:bg-rose-100 transition-all border border-rose-200 shadow-sm cursor-pointer"
+                            >
+                              × Clear
+                            </button>
+                            <VoiceDictationButton context="dictation" onTranscript={(text) => setFormAntrumFindings(prev => prev ? `${prev} ${text}` : text)} />
                           </div>
                         </div>
                         <textarea
                           rows={3}
-                          value={isBronchoscopy ? formBronchialTreeFindings : formDuodenumFindings}
-                          onChange={(e) => isBronchoscopy ? setFormBronchialTreeFindings(e.target.value) : setFormDuodenumFindings(e.target.value)}
-                          placeholder={isBronchoscopy ? "Describe left and right main bronchi, lobar divisions, segmental openings, secretions..." : "Describe duodenal bulb mucosa, ulcers, bleeding, deformity..."}
+                          value={formAntrumFindings}
+                          onChange={(e) => setFormAntrumFindings(e.target.value)}
+                          placeholder="Describe gastric antrum, pylorus, mucosal congestion, ulcers, biopsies taken..."
                           className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-800 outline-none focus:ring-2 focus:ring-indigo-500/10 focus:border-indigo-500 hover:border-slate-400 transition-all"
                         />
                       </div>
 
-                      {/* 5. Duodenum 2nd Part Findings (Only for EGD / Upper Endoscopy) */}
-                      {!isBronchoscopy && (
-                        <div className="space-y-3">
-                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                            <span className="text-[11px] font-bold uppercase text-red-600 tracking-wider">
-                              5. Duodenum 2nd Part Findings
-                            </span>
-                            <div className="flex flex-wrap gap-1.5">
-                              <button
-                                type="button"
-                                onClick={() => setFormDuodenum2ndPartFindings("Second part of duodenum (D2) visualized. Mucosa is normal with regular villous patterns. No ulcerations, erosions, or masses noted.")}
-                                className="text-[8px] bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 px-2.5 py-1 rounded font-bold uppercase tracking-wider transition-all shadow-sm cursor-pointer"
-                              >
-                                ✓ Normal D2
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => setFormDuodenum2ndPartFindings("Moderate mucosal erythema, congestion, and fine granular appearance in the second part of duodenum (D2) suggesting mild duodenitis. Biopsies taken.")}
-                                className="text-[8px] bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 px-2.5 py-1 rounded font-bold uppercase tracking-wider transition-all shadow-sm cursor-pointer"
-                              >
-                                Duodenitis
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => setFormDuodenum2ndPartFindings("")}
-                                className="text-[8px] bg-rose-50 text-rose-600 px-2.5 py-1 rounded font-bold uppercase tracking-wider hover:bg-rose-100 transition-all border border-rose-200 shadow-sm cursor-pointer"
-                              >
-                                × Clear
-                              </button>
-                              <VoiceDictationButton context="dictation" onTranscript={(text) => setFormDuodenum2ndPartFindings(prev => prev ? `${prev} ${text}` : text)} />
-                            </div>
+                      {/* 4. Duodenum Bulb Findings */}
+                      <div className="space-y-3">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                          <span className="text-[11px] font-bold uppercase text-red-600 tracking-wider">
+                            4. Duodenum Bulb Findings
+                          </span>
+                          <div className="flex flex-wrap gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => setFormDuodenumFindings("Duodenal bulb visualized. Mucosa is normal throughout. No active bleeding, ulceration, or duodenitis seen.")}
+                              className="text-[8px] bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 px-2.5 py-1 rounded font-bold uppercase tracking-wider transition-all shadow-sm cursor-pointer"
+                            >
+                              ✓ Normal Bulb
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setFormDuodenumFindings("")}
+                              className="text-[8px] bg-rose-50 text-rose-600 px-2.5 py-1 rounded font-bold uppercase tracking-wider hover:bg-rose-100 transition-all border border-rose-200 shadow-sm cursor-pointer"
+                            >
+                              × Clear
+                            </button>
+                            <VoiceDictationButton context="dictation" onTranscript={(text) => setFormDuodenumFindings(prev => prev ? `${prev} ${text}` : text)} />
                           </div>
-                          <textarea
-                            rows={3}
-                            value={formDuodenum2ndPartFindings}
-                            onChange={(e) => setFormDuodenum2ndPartFindings(e.target.value)}
-                            placeholder="Describe D2 mucosa, villous patterns, ulcers, bleeding, duodenitis, biopsies..."
-                            className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-800 outline-none focus:ring-2 focus:ring-indigo-500/10 focus:border-indigo-500 hover:border-slate-400 transition-all"
-                          />
                         </div>
-                      )}
+                        <textarea
+                          rows={3}
+                          value={formDuodenumFindings}
+                          onChange={(e) => setFormDuodenumFindings(e.target.value)}
+                          placeholder="Describe duodenal bulb mucosa, ulcers, bleeding, deformity..."
+                          className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-800 outline-none focus:ring-2 focus:ring-indigo-500/10 focus:border-indigo-500 hover:border-slate-400 transition-all"
+                        />
+                      </div>
 
-                      {/* 4. BAL & Biopsy Findings for Bronchoscopy */}
-                      {isBronchoscopy && (
-                        <div className="space-y-3">
-                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                            <span className="text-[11px] font-bold uppercase text-red-600 tracking-wider">
-                              4. BAL & Biopsy Findings
-                            </span>
-                            <div className="flex flex-wrap gap-1.5">
-                              <button
-                                type="button"
-                                onClick={() => setFormBalBiopsyFindings("Bronchoalveolar lavage (BAL) performed in the Right Middle Lobe (RML) using 100ml of sterile saline. Return was cloudy but clear of gross blood, with ~60% recovery. Sent for analysis.")}
-                                className="text-[8px] bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 px-2.5 py-1 rounded font-bold uppercase tracking-wider transition-all shadow-sm cursor-pointer"
-                              >
-                                ✓ BAL RML Normal
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => setFormBalBiopsyFindings("Serial Bronchoalveolar lavage (BAL) performed in the Right Lower Lobe (RLL). Return was progressively more bloody across three sequential aliquots, consistent with Diffuse Alveolar Hemorrhage.")}
-                                className="text-[8px] bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 px-2.5 py-1 rounded font-bold uppercase tracking-wider transition-all shadow-sm cursor-pointer"
-                              >
-                                ⚠ Alveolar Hemorrhage
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => setFormBalBiopsyFindings("")}
-                                className="text-[8px] bg-rose-50 text-rose-600 px-2.5 py-1 rounded font-bold uppercase tracking-wider hover:bg-rose-100 transition-all border border-rose-200 shadow-sm cursor-pointer"
-                              >
-                                × Clear
-                              </button>
-                              <VoiceDictationButton context="dictation" onTranscript={(text) => setFormBalBiopsyFindings(prev => prev ? `${prev} ${text}` : text)} />
-                            </div>
+                      {/* 5. Duodenum 2nd Part Findings */}
+                      <div className="space-y-3">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                          <span className="text-[11px] font-bold uppercase text-red-600 tracking-wider">
+                            5. Duodenum 2nd Part Findings
+                          </span>
+                          <div className="flex flex-wrap gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => setFormDuodenum2ndPartFindings("Second part of duodenum (D2) visualized. Mucosa is normal with regular villous patterns. No ulcerations, erosions, or masses noted.")}
+                              className="text-[8px] bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 px-2.5 py-1 rounded font-bold uppercase tracking-wider transition-all shadow-sm cursor-pointer"
+                            >
+                              ✓ Normal D2
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setFormDuodenum2ndPartFindings("")}
+                              className="text-[8px] bg-rose-50 text-rose-600 px-2.5 py-1 rounded font-bold uppercase tracking-wider hover:bg-rose-100 transition-all border border-rose-200 shadow-sm cursor-pointer"
+                            >
+                              × Clear
+                            </button>
+                            <VoiceDictationButton context="dictation" onTranscript={(text) => setFormDuodenum2ndPartFindings(prev => prev ? `${prev} ${text}` : text)} />
                           </div>
-                          <textarea
-                            rows={3}
-                            value={formBalBiopsyFindings}
-                            onChange={(e) => setFormBalBiopsyFindings(e.target.value)}
-                            placeholder="Describe BAL location, volume, appearance of return, or any endobronchial biopsy sites..."
-                            className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-800 outline-none focus:ring-2 focus:ring-indigo-500/10 focus:border-indigo-500 hover:border-slate-400 transition-all"
-                          />
                         </div>
-                      )}
+                        <textarea
+                          rows={3}
+                          value={formDuodenum2ndPartFindings}
+                          onChange={(e) => setFormDuodenum2ndPartFindings(e.target.value)}
+                          placeholder="Describe D2 mucosa, villous patterns, ulcers, bleeding, duodenitis, biopsies..."
+                          className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-800 outline-none focus:ring-2 focus:ring-indigo-500/10 focus:border-indigo-500 hover:border-slate-400 transition-all"
+                        />
+                      </div>
                     </div>
                   )}
 

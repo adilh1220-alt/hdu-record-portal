@@ -2500,9 +2500,9 @@ export const CameraView: React.FC<CameraViewProps> = ({
 
           {/* Empty state guidance */}
           {sessionCaptures.length === 0 && recordedVideos.length === 0 ? (
-            <div className="py-2.5 px-3 rounded-xl border border-dashed border-slate-800/80 bg-slate-900/30 text-center flex items-center justify-center space-x-2">
-              <Camera className="w-3.5 h-3.5 text-red-400" />
-              <span className="text-[10px] text-slate-400">
+            <div className="py-1.5 px-3 rounded-xl border border-dashed border-slate-800/80 bg-slate-900/30 flex items-center justify-start space-x-2 text-left">
+              <Camera className="w-3.5 h-3.5 text-red-400 shrink-0" />
+              <span className="text-[8.5px] text-slate-400 font-medium tracking-tight truncate">
                 Ready for snapshots & video clips — Red Camera (Space/F2) to snap, Record Video (R) to record
               </span>
             </div>
