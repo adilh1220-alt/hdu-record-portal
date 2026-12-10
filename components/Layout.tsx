@@ -73,6 +73,7 @@ const Layout: React.FC<LayoutProps> = ({ children, activeTab, setActiveTab, onPr
   }, [toast]);
   const { currentUser, logout, isAdmin } = useAuth();
   const { activeUnit, setActiveUnit } = useUnit();
+  const isEndoscopyTab = activeTab === 'endoscopy-report' || activeTab === 'endoscopy-logs';
 
   const [theme, setTheme] = useState(() => {
     if (typeof window !== 'undefined') {
@@ -338,7 +339,9 @@ const Layout: React.FC<LayoutProps> = ({ children, activeTab, setActiveTab, onPr
                 )}
                 <div className="flex flex-col min-w-0">
                   <span className="text-slate-900 dark:text-slate-100 font-bold text-[11px] tracking-tight leading-tight truncate">Record Management Portal</span>
-                  <span className="text-[7.5px] font-bold uppercase text-red-600 dark:text-red-400 tracking-tight leading-tight mt-0.5 truncate">Endoscopy & HDU System</span>
+                  <span className="text-[7.5px] font-bold uppercase text-red-600 dark:text-red-400 tracking-tight leading-tight mt-0.5 truncate">
+                    {isEndoscopyTab ? 'Endoscopy Department' : 'Endoscopy & HDU System'}
+                  </span>
                 </div>
               </div>
 
@@ -379,8 +382,8 @@ const Layout: React.FC<LayoutProps> = ({ children, activeTab, setActiveTab, onPr
         {/* Firebase Sync status (shown below branding header) */}
 
 
-        {/* Unit Selection Terminal */}
-        <div className={`p-4 border-b border-slate-100 dark:border-slate-800 ${(!isSidebarOpen || !isAdmin) && 'hidden'}`}>
+        {/* Unit Selection Terminal (hidden on standalone Endoscopy pages) */}
+        <div className={`p-4 border-b border-slate-100 dark:border-slate-800 ${(!isSidebarOpen || !isAdmin || isEndoscopyTab) && 'hidden'}`}>
           <label className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest block mb-3 ml-1">Select Unit</label>
           <div className="flex flex-col gap-2">
             <div className="grid grid-cols-2 gap-2">
@@ -684,9 +687,11 @@ const Layout: React.FC<LayoutProps> = ({ children, activeTab, setActiveTab, onPr
           </div>
           <div className="flex items-center space-x-2 shrink-0">
             <FirebaseSyncIndicator isCompact={true} />
-            <span className={`px-2 py-1 text-[10px] font-black rounded uppercase tracking-wider ${UNIT_DETAILS[activeUnit]?.color || 'bg-slate-700'} text-white shadow-sm`}>
-              {UNIT_DETAILS[activeUnit]?.label || activeUnit || 'Unit'}
-            </span>
+            {!isEndoscopyTab && (
+              <span className={`px-2 py-1 text-[10px] font-black rounded uppercase tracking-wider ${UNIT_DETAILS[activeUnit]?.color || 'bg-slate-700'} text-white shadow-sm`}>
+                {UNIT_DETAILS[activeUnit]?.label || activeUnit || 'Unit'}
+              </span>
+            )}
           </div>
         </header>
 
@@ -727,7 +732,7 @@ const Layout: React.FC<LayoutProps> = ({ children, activeTab, setActiveTab, onPr
               <div className="flex items-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-slate-400 shrink-0" />
                 <span className="font-semibold text-slate-500 dark:text-slate-400">
-                  The Kidney Centre Portal • {UNIT_DETAILS[activeUnit]?.label || activeUnit}
+                  The Kidney Centre Portal • {isEndoscopyTab ? 'Endoscopy Department' : (UNIT_DETAILS[activeUnit]?.label || activeUnit)}
                 </span>
               </div>
               <div className="flex flex-wrap items-center justify-center gap-2.5">

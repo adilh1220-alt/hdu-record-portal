@@ -18,18 +18,15 @@
   <rect x="8" y="8" width="176" height="176" rx="42" fill="url(#bg-grad-192)" filter="url(#glow-192)" />
   <rect x="8" y="8" width="176" height="176" rx="42" fill="none" stroke="#38bdf8" stroke-width="3" stroke-opacity="0.3" />
 
-  <!-- Medical Cross Badge Container -->
+  <!-- Gastro / Endoscopy Icon Badge Container -->
   <g transform="translate(96, 96)">
-    <!-- White Backing Cross -->
-    <rect x="-18" y="-54" width="36" height="108" rx="10" fill="#ffffff" />
-    <rect x="-54" y="-18" width="108" height="36" rx="10" fill="#ffffff" />
-
-    <!-- Red Cross Fill -->
-    <rect x="-12" y="-48" width="24" height="96" rx="6" fill="url(#cross-grad-192)" />
-    <rect x="-48" y="-12" width="96" height="24" rx="6" fill="url(#cross-grad-192)" />
-
-    <!-- Center Stethoscope / Vital Pulse Line -->
-    <path d="M-38 0 L-18 0 L-8 -22 L4 24 L14 -8 L22 0 L38 0" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+    <rect x="-44" y="-44" width="88" height="88" rx="24" fill="#ffffff" />
+    <g transform="translate(-24, -26) scale(2.2)" stroke="url(#cross-grad-192)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <path d="M11 2v4" />
+      <path d="M11 6c3 0 7.5 2 7.5 7.5C18.5 18 15 20.5 11 20.5c-3.5 0-5.5-1.5-6-4.5V21" />
+      <path d="M11 6c1 1.5 2.5 3 2.5 5 0 2.5-2 4.5-4.5 4.5" />
+      <path d="M11.5 10.5c.8 1.2.2 2.3 0 3-.3.8.3 1.5 1 1.5 1 0 1.5-1 1.5-2 0-1.8-1.5-2.2-2.5-2.5z" fill="#ef4444" fill-opacity="0.3" />
+    </g>
   </g>
 
   <!-- Bottom Brand Text Monogram -->

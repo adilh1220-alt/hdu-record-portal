@@ -1,5 +1,13 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { EndoscopyRecord } from '../types';
+import { formatProcedureDisplay } from '../constants';
+import { useAuth } from '../contexts/AuthContext';
+import {
+  buildDoctorProcedureMatrix,
+  exportDoctorProcedureSummaryPDF,
+  exportDoctorProcedureSummarySpreadsheet
+} from '../services/pdfService';
+import { Download, FileSpreadsheet, FileText } from 'lucide-react';
 import { 
   ResponsiveContainer, 
   BarChart, 
@@ -155,11 +163,14 @@ export const EndoscopyAnalyticsDashboard: React.FC<EndoscopyAnalyticsDashboardPr
   activeUnit = 'ENDOSCOPY',
   onOpenNewReport
 }) => {
+  const { currentUser } = useAuth();
   const [timeFrame, setTimeFrame] = useState<TimeFrame>('all');
   const [selectedYear, setSelectedYear] = useState<string>('all');
   const [procedureFilter, setProcedureFilter] = useState<ProcedureFilter>('all');
   const [selectedDoctor, setSelectedDoctor] = useState<string>('all');
   const [activePieIndex, setActivePieIndex] = useState<number | undefined>(undefined);
+  const [matrixViewMode, setMatrixViewMode] = useState<'procedures' | 'monthly'>('procedures');
+  const [isExportingMatrix, setIsExportingMatrix] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(true);
 
   useEffect(() => {
@@ -550,6 +561,42 @@ export const EndoscopyAnalyticsDashboard: React.FC<EndoscopyAnalyticsDashboardPr
     return Math.min(...commonFindingsData.map(d => d.count));
   }, [commonFindingsData]);
 
+  // Doctor vs Procedure Count Matrix (Zero patient history)
+  const doctorProcedureMatrix = useMemo(
+    () => buildDoctorProcedureMatrix(filteredRecords),
+    [filteredRecords]
+  );
+
+  const periodSummaryLabel = useMemo(() => {
+    if (selectedYear !== 'all') return `Year ${selectedYear}`;
+    if (timeFrame === 'ytd') return `YTD ${new Date().getFullYear()}`;
+    if (timeFrame === '6m') return 'Last 6 Months';
+    if (timeFrame === '3m') return 'Last 3 Months';
+    return 'All Recorded Years';
+  }, [selectedYear, timeFrame]);
+
+  const handleDownloadDoctorProcedurePDF = async () => {
+    if (filteredRecords.length === 0 || isExportingMatrix) return;
+    setIsExportingMatrix(true);
+    try {
+      const filtersParts: string[] = [];
+      if (procedureFilter !== 'all') filtersParts.push(`Category: ${procedureFilter.toUpperCase()}`);
+      if (selectedDoctor !== 'all') filtersParts.push(`Physician: ${selectedDoctor}`);
+      await exportDoctorProcedureSummaryPDF(filteredRecords, {
+        generatedBy: currentUser?.displayName || currentUser?.email || 'Endoscopy Staff',
+        periodLabel: periodSummaryLabel,
+        filtersLabel: filtersParts.join(' • ') || 'All Procedures & Physicians'
+      });
+    } finally {
+      setIsExportingMatrix(false);
+    }
+  };
+
+  const handleDownloadDoctorProcedureSpreadsheet = (format: 'csv' | 'excel') => {
+    if (filteredRecords.length === 0) return;
+    exportDoctorProcedureSummarySpreadsheet(filteredRecords, format, periodSummaryLabel);
+  };
+
   return (
     <div className="space-y-6">
       {/* Top Header & Filter Toolbar */}
@@ -568,12 +615,44 @@ export const EndoscopyAnalyticsDashboard: React.FC<EndoscopyAnalyticsDashboardPr
             <div>
               <h2 className="text-lg font-black text-slate-900 tracking-tight uppercase flex items-center gap-2">
                 <span>Endoscopy Clinical Analytics & Intelligence</span>
-                <span className="w-2 h-2 rounded-full bg-red-600 animate-pulse" />
               </h2>
               <p className="text-xs text-slate-500 font-medium mt-0.5">
                 Real-time monitoring of procedure volumes, monthly trends, diagnostic pathology distributions, and physician productivity.
               </p>
             </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={handleDownloadDoctorProcedurePDF}
+              disabled={filteredRecords.length === 0 || isExportingMatrix}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[10px] font-black uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-40 whitespace-nowrap shrink-0 shadow-xs"
+              title="Download Doctor vs Procedure Count summary PDF (without patient history)"
+            >
+              <FileText className="w-3.5 h-3.5 shrink-0" />
+              <span>{isExportingMatrix ? 'Generating PDF...' : 'Dr vs Procedure PDF'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleDownloadDoctorProcedureSpreadsheet('excel')}
+              disabled={filteredRecords.length === 0}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-white text-slate-700 text-[10px] font-bold uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-40 whitespace-nowrap shrink-0"
+              title="Download Doctor vs Procedure Excel summary"
+            >
+              <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+              <span>Excel</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleDownloadDoctorProcedureSpreadsheet('csv')}
+              disabled={filteredRecords.length === 0}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-white text-slate-700 text-[10px] font-bold uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-40 whitespace-nowrap shrink-0"
+              title="Download Doctor vs Procedure CSV summary"
+            >
+              <Download className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+              <span>CSV</span>
+            </button>
           </div>
         </div>
 
@@ -1248,6 +1327,193 @@ export const EndoscopyAnalyticsDashboard: React.FC<EndoscopyAnalyticsDashboardPr
               )}
             </tbody>
           </table>
+        </div>
+      </div>
+
+      {/* Doctor vs Procedure Count Summary Matrix (Statistical Only — Zero Patient History) */}
+      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between border-b border-slate-100 pb-3.5 gap-3">
+          <div>
+            <h3 className="text-sm font-black text-slate-900 uppercase tracking-tight">
+              Doctor vs Procedure Count Matrix ({periodSummaryLabel})
+            </h3>
+            <p className="text-[11px] font-medium text-slate-500 mt-0.5">
+              Aggregated physician workload & procedure totals — statistical summary only (no patient names or clinical history)
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <div className="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
+              <button
+                type="button"
+                onClick={() => setMatrixViewMode('procedures')}
+                className={`px-3 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                  matrixViewMode === 'procedures'
+                    ? 'bg-white text-slate-900 shadow-2xs'
+                    : 'text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                By Procedure
+              </button>
+              <button
+                type="button"
+                onClick={() => setMatrixViewMode('monthly')}
+                className={`px-3 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                  matrixViewMode === 'monthly'
+                    ? 'bg-white text-slate-900 shadow-2xs'
+                    : 'text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                Monthly (Jan–Dec)
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleDownloadDoctorProcedurePDF}
+              disabled={filteredRecords.length === 0 || isExportingMatrix}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-[10px] font-black uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-40 whitespace-nowrap shrink-0"
+            >
+              <FileText className="w-3.5 h-3.5 shrink-0" />
+              <span>{isExportingMatrix ? 'Generating...' : 'Download PDF'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleDownloadDoctorProcedureSpreadsheet('excel')}
+              disabled={filteredRecords.length === 0}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-white text-slate-700 text-[10px] font-bold uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-40 whitespace-nowrap shrink-0"
+            >
+              <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+              <span>Excel</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleDownloadDoctorProcedureSpreadsheet('csv')}
+              disabled={filteredRecords.length === 0}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-white text-slate-700 text-[10px] font-bold uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-40 whitespace-nowrap shrink-0"
+            >
+              <Download className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+              <span>CSV</span>
+            </button>
+          </div>
+        </div>
+
+        <div className="overflow-x-auto">
+          {doctorProcedureMatrix.rows.length === 0 ? (
+            <div className="py-10 text-center text-xs font-bold uppercase tracking-wider text-slate-400">
+              No procedure counts available for the selected period.
+            </div>
+          ) : matrixViewMode === 'procedures' ? (
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="bg-slate-50 text-slate-600 text-[10px] font-black uppercase tracking-wider border-b border-slate-200">
+                  <th className="px-4 py-3 whitespace-nowrap">Attending Physician</th>
+                  {doctorProcedureMatrix.procedures.map((proc) => (
+                    <th key={proc} className="px-3 py-3 text-center whitespace-nowrap">
+                      {formatProcedureDisplay(proc)}
+                    </th>
+                  ))}
+                  <th className="px-4 py-3 text-center whitespace-nowrap bg-slate-100 text-slate-900">
+                    Total
+                  </th>
+                  <th className="px-4 py-3 text-right whitespace-nowrap">Share</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 text-xs">
+                {doctorProcedureMatrix.rows.map((row) => (
+                  <tr key={row.doctor} className="hover:bg-slate-50/80 transition-colors">
+                    <td className="px-4 py-3 font-bold text-slate-900 whitespace-nowrap">
+                      {row.doctor}
+                    </td>
+                    {doctorProcedureMatrix.procedures.map((proc) => {
+                      const val = row.counts[proc] || 0;
+                      return (
+                        <td
+                          key={proc}
+                          className={`px-3 py-3 text-center font-mono tabular-nums ${
+                            val > 0 ? 'font-bold text-slate-800' : 'text-slate-300'
+                          }`}
+                        >
+                          {val > 0 ? val : '—'}
+                        </td>
+                      );
+                    })}
+                    <td className="px-4 py-3 text-center font-mono tabular-nums font-black text-slate-900 bg-slate-50/70">
+                      {row.total}
+                    </td>
+                    <td className="px-4 py-3 text-right font-mono tabular-nums font-bold text-slate-600">
+                      {row.sharePct}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot>
+                <tr className="bg-slate-900 text-white text-xs font-black">
+                  <td className="px-4 py-3 uppercase tracking-wider">Grand Total</td>
+                  {doctorProcedureMatrix.procedures.map((proc) => (
+                    <td key={proc} className="px-3 py-3 text-center font-mono tabular-nums">
+                      {doctorProcedureMatrix.columnTotals[proc] || 0}
+                    </td>
+                  ))}
+                  <td className="px-4 py-3 text-center font-mono tabular-nums bg-red-600">
+                    {doctorProcedureMatrix.grandTotal}
+                  </td>
+                  <td className="px-4 py-3 text-right font-mono tabular-nums">100%</td>
+                </tr>
+              </tfoot>
+            </table>
+          ) : (
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="bg-slate-50 text-slate-600 text-[10px] font-black uppercase tracking-wider border-b border-slate-200">
+                  <th className="px-4 py-3 whitespace-nowrap">Attending Physician</th>
+                  {['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'].map((m) => (
+                    <th key={m} className="px-2.5 py-3 text-center whitespace-nowrap">
+                      {m}
+                    </th>
+                  ))}
+                  <th className="px-4 py-3 text-center whitespace-nowrap bg-slate-100 text-slate-900">
+                    Total
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 text-xs">
+                {doctorProcedureMatrix.monthlyRows.map((row) => (
+                  <tr key={row.doctor} className="hover:bg-slate-50/80 transition-colors">
+                    <td className="px-4 py-3 font-bold text-slate-900 whitespace-nowrap">
+                      {row.doctor}
+                    </td>
+                    {row.months.map((cnt, idx) => (
+                      <td
+                        key={idx}
+                        className={`px-2.5 py-3 text-center font-mono tabular-nums ${
+                          cnt > 0 ? 'font-bold text-slate-800' : 'text-slate-300'
+                        }`}
+                      >
+                        {cnt > 0 ? cnt : '—'}
+                      </td>
+                    ))}
+                    <td className="px-4 py-3 text-center font-mono tabular-nums font-black text-slate-900 bg-slate-50/70">
+                      {row.total}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot>
+                <tr className="bg-slate-900 text-white text-xs font-black">
+                  <td className="px-4 py-3 uppercase tracking-wider">Monthly Total</td>
+                  {doctorProcedureMatrix.monthlyColumnTotals.map((cnt, idx) => (
+                    <td key={idx} className="px-2.5 py-3 text-center font-mono tabular-nums">
+                      {cnt}
+                    </td>
+                  ))}
+                  <td className="px-4 py-3 text-center font-mono tabular-nums bg-red-600">
+                    {doctorProcedureMatrix.grandTotal}
+                  </td>
+                </tr>
+              </tfoot>
+            </table>
+          )}
         </div>
       </div>
         </>

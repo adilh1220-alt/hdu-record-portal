@@ -346,7 +346,7 @@ const Dashboard: React.FC = () => {
   );
 
   const StatCard = ({ title, value, icon, color, subText, suffix = "" }: { title: string, value: number | string, icon: any, color: string, subText: string, suffix?: string }) => (
-    <div className="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-start justify-between transition-all hover:shadow-md hover:border-slate-300 dark:hover:border-slate-700">
+    <div className="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-start justify-between transition-all duration-300 hover:shadow-lg hover:-translate-y-1 hover:border-slate-300 dark:hover:border-slate-700 animate-in fade-in duration-500">
       <div>
         <p className="text-slate-500 dark:text-slate-400 text-[10px] font-black uppercase tracking-widest">{title}</p>
         <h3 className="text-3xl font-black mt-1 text-slate-800 dark:text-slate-100 tracking-tighter">{value}{suffix}</h3>

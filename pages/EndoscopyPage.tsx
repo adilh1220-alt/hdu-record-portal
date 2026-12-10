@@ -24,9 +24,10 @@ import { VoiceDictationButton } from '../components/VoiceDictationButton';
 import { EndoscopyReportPreviewSheet } from '../components/EndoscopyReportPreviewSheet';
 import WhatsAppDispatchModal, { COUNTRY_CODES, sanitizeLocalNumber } from '../components/WhatsAppDispatchModal';
 import ClinicalSummaryShareModal from '../components/ClinicalSummaryShareModal';
-import { Share2, Download, HardDrive, FolderDown, User, Camera, Crop, Trash2, Upload, Images, Tv, LayoutGrid } from 'lucide-react';
+import { Share2, Download, HardDrive, FolderDown, User, Camera, Crop, Trash2, Upload, Images, Tv, LayoutGrid, BookOpen } from 'lucide-react';
 import { ActiveFiltersBar } from '../components/ActiveFiltersBar';
 import { EndoscopyAnalyticsDashboard } from '../components/EndoscopyAnalyticsDashboard';
+import { EndoscopyLedgerView } from '../components/EndoscopyLedgerView';
 import { TableSkeleton, ButtonSpinner, DynamicRoundedLoader } from '../components/LoadingSpinner';
 import { GastroScopeIcon } from '../components/GastroScopeIcon';
 import { CameraView, triggerLocalFileDownload } from '../components/CameraView';
@@ -221,7 +222,7 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
   const [appliedEndDate, setAppliedEndDate] = useState('');
   
   const [isWorkspaceOpen, setIsWorkspaceOpen] = useState(initialWorkspaceOpen);
-  const [mainTab, setMainTab] = useState<'analytics' | 'logs'>('analytics');
+  const [mainTab, setMainTab] = useState<'analytics' | 'ledger' | 'logs'>('analytics');
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const [isExitConfirmOpen, setIsExitConfirmOpen] = useState(false);
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
@@ -2101,7 +2102,7 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
       }
 
       // 4. Show temporary visual success toast
-      showToast(`Report for "${recordData.name}" saved successfully to ${activeUnit} archives!`, 'success');
+      showToast(`Report for "${recordData.name}" saved successfully to Endoscopy archives!`, 'success');
 
       // 5. Reset the form back to blank so the user can enter another patient
       resetForm();
@@ -2265,7 +2266,6 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
                 <div className="min-w-0">
                   <h2 className="text-xs sm:text-sm font-black tracking-tight text-slate-900 flex items-center space-x-1.5">
                     <span className="truncate">Endoscopy Report Studio</span>
-                    <span className="w-2 h-2 rounded-full bg-red-600 animate-pulse shrink-0" />
                   </h2>
                   <p className="text-[9px] text-slate-500 font-bold uppercase tracking-wider truncate">
                     Clinical Procedure Reports
@@ -3830,7 +3830,7 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">
-                  Select a patient currently admitted in <span className="text-slate-700 font-black">{UNIT_DETAILS[activeUnit]?.label || activeUnit}</span>:
+                  Select a patient from <span className="text-slate-700 font-black">Hospital Inpatient Census</span>:
                 </p>
                 <button
                   type="button"
@@ -3923,7 +3923,7 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                 </svg>
                 <div className="text-[9px] text-amber-800 uppercase font-bold tracking-wider leading-relaxed">
-                  Note: Registering a patient here will save their clinical entry to the active <span className="font-black">{activeUnit} Census</span> database and then immediately proceed to prefill their endoscopy report.
+                  Note: Registering a patient here will save their clinical entry to the <span className="font-black">Endoscopy Patient Register</span> and then immediately proceed to prefill their endoscopy report.
                 </div>
               </div>
 
@@ -4284,30 +4284,41 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
   return (
     <div className="space-y-6">
       {/* Top View Selector Tabs */}
-      <div className="flex items-center justify-between gap-3 bg-white p-2.5 rounded-2xl border border-slate-200 shadow-sm">
-        <div className="flex items-center space-x-1 bg-slate-100/80 p-1 rounded-xl border border-slate-200/80">
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-2.5 rounded-2xl border border-slate-200 shadow-sm">
+        <div className="flex items-center space-x-1 bg-slate-100/80 p-1 rounded-xl border border-slate-200/80 overflow-x-auto">
           <button
             onClick={() => setMainTab('analytics')}
-            className={`flex items-center space-x-2 px-4 py-2 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer ${
+            className={`flex items-center space-x-2 px-4 py-2 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer whitespace-nowrap shrink-0 ${
               mainTab === 'analytics'
                 ? 'bg-red-600 text-white shadow-md'
                 : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
             }`}
           >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+            <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
             </svg>
             <span>Analytics Dashboard</span>
           </button>
           <button
+            onClick={() => setMainTab('ledger')}
+            className={`flex items-center space-x-2 px-4 py-2 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+              mainTab === 'ledger'
+                ? 'bg-red-600 text-white shadow-md'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
+            }`}
+          >
+            <BookOpen className="w-4 h-4 shrink-0" />
+            <span>Clinical Ledger ({records.length})</span>
+          </button>
+          <button
             onClick={() => setMainTab('logs')}
-            className={`flex items-center space-x-2 px-4 py-2 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer ${
+            className={`flex items-center space-x-2 px-4 py-2 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer whitespace-nowrap shrink-0 ${
               mainTab === 'logs'
                 ? 'bg-red-600 text-white shadow-md'
                 : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
             }`}
           >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+            <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 6.75h12M8.25 12h12m-12 5.25h12M3.75 6.75h.007v.008H3.75V6.75zm0 5.25h.007v.008H3.75V12zm0 5.25h.007v.008H3.75v-.008z" />
             </svg>
             <span>Procedure Logs ({records.length})</span>
@@ -4319,6 +4330,31 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
         <EndoscopyAnalyticsDashboard
           records={records}
           activeUnit={activeUnit}
+        />
+      ) : mainTab === 'ledger' ? (
+        <EndoscopyLedgerView
+          records={records}
+          loading={loading}
+          canManageRecords={canManageRecords}
+          isAdmin={isAdmin}
+          onOpenNewReport={() => {
+            setEditingRecord(null);
+            setIsWorkspaceOpen(true);
+          }}
+          onEditRecord={(record) => {
+            setEditingRecord(record);
+            setIsWorkspaceOpen(true);
+          }}
+          onPrintRecord={(record) => handlePrintReport(record)}
+          onShareRecord={(record) => {
+            setShareRecord(record);
+            setIsShareModalOpen(true);
+          }}
+          onDeleteRecord={(recordId) => {
+            haptic.tap();
+            setIdToDelete(recordId);
+            setIsConfirmOpen(true);
+          }}
         />
       ) : (
         <div className="flex flex-col gap-4">
@@ -4423,9 +4459,8 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
             )}
           </button>
           {isFilterActive && (
-            <div className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 text-blue-700 rounded-full border border-blue-200">
-               <span className="w-1.5 h-1.5 rounded-full bg-blue-600 animate-pulse" />
-               <span className="text-[8px] font-black uppercase tracking-widest">Active Filters ({sortedAndFiltered.length} of {records.length})</span>
+            <div className="flex items-center gap-1.5 px-2.5 py-1 bg-blue-50 text-blue-700 rounded-lg border border-blue-200">
+               <span className="text-[9px] font-bold uppercase tracking-wider font-mono tabular-nums">Active Filters ({sortedAndFiltered.length} of {records.length})</span>
             </div>
           )}
           <button 
@@ -4518,7 +4553,7 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
                       exit={{ opacity: 0, x: -50, backgroundColor: "rgba(239, 68, 68, 0.15)", transition: { duration: 0.3 } }}
                       className={`transition-all group cursor-pointer ${
                         newlyAddedId === record.id 
-                          ? 'bg-blue-50/70 border-l-4 border-l-blue-500' 
+                          ? 'bg-blue-50/70 ring-1 ring-inset ring-blue-300' 
                           : 'hover:bg-slate-50'
                       }`}
                       onClick={() => { setEditingRecord(record); setIsWorkspaceOpen(true); }}
@@ -5033,7 +5068,7 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">
-                  Select a patient currently admitted in <span className="text-slate-700 font-black">{UNIT_DETAILS[activeUnit]?.label || activeUnit}</span>:
+                  Select a patient from <span className="text-slate-700 font-black">Hospital Inpatient Census</span>:
                 </p>
                 <button
                   type="button"
@@ -5127,7 +5162,7 @@ const EndoscopyPage: React.FC<EndoscopyPageProps> = ({
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                 </svg>
                 <div className="text-[9px] text-amber-800 uppercase font-bold tracking-wider leading-relaxed">
-                  Note: Registering a patient here will save their clinical entry to the active <span className="font-black">{activeUnit} Census</span> database and then immediately proceed to prefill their endoscopy report.
+                  Note: Registering a patient here will save their clinical entry to the <span className="font-black">Endoscopy Patient Register</span> and then immediately proceed to prefill their endoscopy report.
                 </div>
               </div>
 

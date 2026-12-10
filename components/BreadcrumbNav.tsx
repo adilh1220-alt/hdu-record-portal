@@ -95,6 +95,7 @@ export const BreadcrumbNav: React.FC<BreadcrumbProps> = ({
   };
 
   const CurrentIcon = currentMeta.icon;
+  const isEndoscopyRoute = activeTab === 'endoscopy-report' || activeTab === 'endoscopy-logs';
   const unitInfo = (activeUnit && UNIT_DETAILS[activeUnit]) ? UNIT_DETAILS[activeUnit] : { label: activeUnit || 'General', color: 'bg-slate-700' };
 
   return (
@@ -128,7 +129,7 @@ export const BreadcrumbNav: React.FC<BreadcrumbProps> = ({
 
         {/* 2. Functional Category / Section */}
         <li className="flex items-center">
-          <span className="px-2 py-1 rounded-lg text-slate-400 dark:text-slate-500 font-bold uppercase text-[9px] tracking-wider bg-slate-100/70 dark:bg-slate-800/60 border border-slate-200/50 dark:border-slate-800 shrink-0">
+          <span className="px-2 py-1 rounded-lg text-slate-500 dark:text-slate-400 font-bold uppercase text-[9px] tracking-wider bg-slate-100/70 dark:bg-slate-800/60 border border-slate-200/50 dark:border-slate-800 shrink-0">
             {currentMeta.category}
           </span>
         </li>
@@ -153,19 +154,21 @@ export const BreadcrumbNav: React.FC<BreadcrumbProps> = ({
         )}
       </ol>
 
-      {/* Right Side: Active Unit Pill indicator */}
-      <div className="flex items-center gap-2 shrink-0">
-        <span className="hidden md:inline text-[9px] font-bold text-slate-400 uppercase tracking-widest">
-          Unit:
-        </span>
-        <span
-          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider text-white shadow-2xs ${unitInfo?.color || 'bg-slate-700'}`}
-          title={`Active Clinical Ward: ${unitInfo?.label || 'General'}`}
-        >
-          <span className="w-1.5 h-1.5 rounded-full bg-white/80 animate-pulse" />
-          {unitInfo?.label || 'General'}
-        </span>
-      </div>
+      {/* Right Side: Active Unit indicator (omitted on standalone Endoscopy pages) */}
+      {!isEndoscopyRoute && (
+        <div className="flex items-center gap-2 shrink-0">
+          <span className="hidden md:inline text-[9px] font-bold text-slate-400 uppercase tracking-widest">
+            Unit:
+          </span>
+          <span
+            className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider text-white shadow-2xs ${unitInfo?.color || 'bg-slate-700'}`}
+            title={`Active Clinical Ward: ${unitInfo?.label || 'General'}`}
+          >
+            <span className="w-1.5 h-1.5 rounded-sm bg-white/80" />
+            {unitInfo?.label || 'General'}
+          </span>
+        </div>
+      )}
     </nav>
   );
 };
